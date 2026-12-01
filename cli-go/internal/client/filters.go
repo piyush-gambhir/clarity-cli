@@ -2,7 +2,9 @@ package client
 
 import (
 	"fmt"
+	"maps"
 	"math"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -20,7 +22,7 @@ var FilterKinds = func() map[string]string {
 		"percent": "scrollDepth performanceScore",
 		"urls":    "visitedUrls entryUrls exitUrls",
 	} {
-		for _, field := range strings.Fields(fields) {
+		for field := range strings.FieldsSeq(fields) {
 			m[field] = kind
 		}
 	}
@@ -37,12 +39,7 @@ var filterEnums = map[string][]string{
 }
 
 func member(value string, choices []string) bool {
-	for _, choice := range choices {
-		if choice == value {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(choices, value)
 }
 
 func ValidateFilters(filters map[string]any) error {
@@ -160,9 +157,7 @@ func RecordingBody(start, end time.Time, count int, sortBy string, filters map[s
 		return nil, fmt.Errorf("invalid sort %q; use %s", sortBy, strings.Join(SortOptions, ", "))
 	}
 	copyFilters := map[string]any{}
-	for k, v := range filters {
-		copyFilters[k] = v
-	}
+	maps.Copy(copyFilters, filters)
 	const iso = "2006-01-02T15:04:05.000Z"
 	startString, endString := start.UTC().Format(iso), end.UTC().Format(iso)
 	copyFilters["date"] = map[string]any{"start": startString, "end": endString}

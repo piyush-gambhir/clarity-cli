@@ -140,8 +140,7 @@ func Run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer
 			}
 		}
 		payload := map[string]any{"error": message}
-		var apiError *client.APIError
-		if errors.As(err, &apiError) {
+		if apiError, ok := errors.AsType[*client.APIError](err); ok {
 			payload["status"] = apiError.Status
 			if apiError.RetryAfter != "" {
 				payload["retry_after"] = apiError.RetryAfter
