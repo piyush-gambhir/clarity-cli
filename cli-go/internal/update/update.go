@@ -179,7 +179,7 @@ func AssetName(goos, goarch string) string {
 
 func VerifyChecksum(archive []byte, checksums []byte, name string) error {
 	wanted := ""
-	for _, line := range strings.Split(string(checksums), "\n") {
+	for line := range strings.SplitSeq(string(checksums), "\n") {
 		fields := strings.Fields(line)
 		if len(fields) == 2 && strings.TrimPrefix(fields[1], "*") == name {
 			if wanted != "" {
@@ -380,8 +380,7 @@ func Replace(goos, exe string, binary []byte) error {
 }
 
 func notWritable(goos, dir string, err error) error {
-	var pathErr *fs.PathError
-	if errors.As(err, &pathErr) {
+	if pathErr, ok := errors.AsType[*fs.PathError](err); ok {
 		err = pathErr.Err
 	}
 	hint := "re-run with sudo, or reinstall with the install script into a writable directory: " + installScript
