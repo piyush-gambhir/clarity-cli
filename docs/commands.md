@@ -315,6 +315,51 @@ clarity recordings list [flags]
       --url string                      Match a substring of a visited URL
 ```
 
+## clarity report-bug
+
+Report a bug in this CLI to its maintainers (scrubbed GitHub issue)
+
+Report a bug in this CLI as a GitHub issue on piyush-gambhir/clarity-cli.
+
+Use it when the CLI itself misbehaves: a crash, wrong or missing output, a
+confusing error, a flag that does not work, or a missing feature you needed.
+Not for token problems, typos, the 10-requests-a-day export quota or Clarity outages.
+
+The last failed clarity command (if it failed in the last 15 minutes) is attached
+automatically. Everything is scrubbed before it leaves your machine: the
+command keeps only its words and flag names, and tokens, emails, URLs (your
+site and recording URLs included), hosts, IPs, ids and quoted text are removed
+from the error and from your title and description, as are the values you
+typed if the server echoes them back. The report includes the CLI version, OS
+and auth method, never your project, sites or account.
+
+Reports are public. To turn reporting off, set NO_BUG_REPORTS=1 (every CLI by
+this author) or CLARITY_NO_BUG_REPORTS=1 (this one): nothing is recorded and
+report-bug refuses to file.
+
+Filed with the GitHub CLI (gh) when it is installed and signed in; an open
+report with the same title gets a comment instead of a duplicate. Without gh,
+a prefilled link to open the issue is printed. At most 5 reports a day.
+--dry-run shows the report without filing it. Needs no Clarity token and is
+not blocked by --read-only.
+
+```text
+clarity report-bug [flags]
+```
+
+```bash
+  clarity report-bug -t "export ignores --dimension" -d "Ran export --days 1 --dimension browser; rows were not split"
+  clarity report-bug -t "crash on recordings list" --dry-run
+```
+
+```text
+  -d, --description string     What you ran, what you expected, what happened instead
+      --dry-run[=true|false]   Show the report without filing it
+      --last[=true|false]      Attach the last failed command even if it is older than 15 minutes
+      --no-last[=true|false]   Do not attach the last failed command
+  -t, --title string           One line: what broke (required)
+```
+
 ## clarity status
 
 Show credential source without revealing the token

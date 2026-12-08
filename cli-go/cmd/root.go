@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"time"
 	_ "time/tzdata"
@@ -85,7 +86,7 @@ func newRoot(a *app) *cobra.Command {
 	f.BoolVarP(&a.quiet, "quiet", "q", envBool("CLARITY_QUIET"), "Suppress informational stderr output")
 	f.BoolVarP(&a.verbose, "verbose", "v", envBool("CLARITY_VERBOSE"), "Log request method, URL, and status to stderr (no tokens/bodies)")
 	f.BoolVar(&a.readOnly, "read-only", envBool("CLARITY_READ_ONLY"), "Also block local credential changes and self-update")
-	root.AddCommand(a.auth(), a.export(), a.analytics(), a.recordings(), a.docs(), a.update(), a.commandsCmd())
+	root.AddCommand(a.auth(), a.export(), a.analytics(), a.recordings(), a.docs(), a.update(), a.commandsCmd(), a.reportBugCmd())
 	root.AddCommand(&cobra.Command{Use: "version", Short: "Print build information", Long: "Print build information. When an earlier update check found the latest release, also show it and whether an update is available (from the cache only, never the network).", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, args []string) error {
 		info := map[string]any{"version": build.Version, "commit": build.Commit, "date": build.Date}
 		if path, err := updateCachePath(); err == nil {
@@ -123,7 +124,7 @@ func newRoot(a *app) *cobra.Command {
 	return root
 }
 
-func Run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer) int {
+func Run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer) (code int) {
 	if runtime.GOOS == "windows" {
 		if exe, err := executable(); err == nil {
 			update.RemoveOld(exe)
@@ -132,6 +133,13 @@ func Run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer
 	a := &app{in: in, out: out, errOut: errOut, newClient: client.New}
 	root := newRoot(a)
 	root.SetArgs(args)
+	defer func() {
+		if r := recover(); r != nil {
+			a.recordFailure(root, args, fmt.Errorf("panic: %v\n%s", r, debug.Stack()))
+			fmt.Fprint(errOut, crashed(r))
+			code = 2
+		}
+	}()
 	if err := root.ExecuteContext(ctx); err != nil {
 		message := err.Error()
 		for _, secret := range []string{a.token, os.Getenv("CLARITY_API_TOKEN")} {
@@ -139,6 +147,7 @@ func Run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer
 				message = strings.ReplaceAll(message, secret, "[REDACTED]")
 			}
 		}
+		a.recordFailure(root, args, errors.New(message))
 		payload := map[string]any{"error": message}
 		if apiError, ok := errors.AsType[*client.APIError](err); ok {
 			payload["status"] = apiError.Status

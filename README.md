@@ -104,13 +104,29 @@ No MCP server, Node.js process, or LLM API key is required. The CLI calls the HT
 | `recordings list` (`sessions list`) | Sample recordings by dates, device, URLs, behavior, and more |
 | `recordings filters` | Inspect the JSON filter schema offline |
 | `docs search QUESTION` | Search Clarity's documentation |
+| `commands resolve -- ARGS` | Show which command and effect arguments would run, offline (for agents) |
+| `report-bug` | File a scrubbed bug report on this repository (for agents) |
 | `completion bash\|zsh\|fish\|powershell` | Generate shell completion |
 | `version` | Version, commit, build date, and the last known latest release |
 | `update [--check] [--yes]` | Check for or install the latest release (macOS, Linux, Windows) |
 
 The complete [command and flag reference](docs/commands.md) is generated from the command tree with `make docs`.
 
+## For AI agents
+
+Agents should read [clarity/SKILL.md](clarity/SKILL.md); the LLM manual is [docs/llms.txt](docs/llms.txt).
+
+- Run commands with `-o json --no-input`; data is on stdout, structured errors on stderr.
+- `export` allows only 10 requests per project per day: plan dimensions first and never retry in a loop.
+- `clarity commands resolve -- <args>` says whether a command line reads or writes, without running it.
+- `clarity report-bug -t "what broke"` files a scrubbed, public GitHub issue (with the last failed command
+  attached) so agents can report CLI bugs as they hit them. Site URLs, emails, ids, names, and tokens are
+  removed first. Preview with `--dry-run`; turn it off with `NO_BUG_REPORTS=1` (all CLIs) or
+  `CLARITY_NO_BUG_REPORTS=1`.
+
 ## Authentication and profiles
+
+Summary of precedence, profiles, and storage: [docs/CREDENTIALS.md](docs/CREDENTIALS.md).
 
 ```bash
 clarity auth login --profile production
@@ -140,13 +156,14 @@ For CI, set `CLARITY_API_TOKEN` through your secret manager and use `--no-input`
 | `CLARITY_VERBOSE` | Log method/URL/status, not headers or request bodies |
 | `CLARITY_READ_ONLY` | Block local credential modifications and self-update |
 | `CLARITY_NO_UPDATE_NOTIFIER`, `NO_UPDATE_NOTIFIER` | Any non-empty value turns off the update check and notice |
+| `CLARITY_NO_BUG_REPORTS`, `NO_BUG_REPORTS` | `1`/`true` turns off `report-bug` and the recording of failed commands |
 | `CI` | Any non-empty value turns off the update check and notice |
 
 ## Output and automation
 
 `-o table` is the default; `-o json` and `-o yaml` preserve the returned data, including large numeric identifiers. Table output presents export metrics in separate tables and nests variable backend objects as JSON cells. Use JSON for detailed recordings/analytics responses. No response pagination or hidden aggregation is performed.
 
-Data goes to stdout; diagnostics/errors go to stderr. JSON/YAML modes also format errors structurally. Exit status is 0 for success and 1 for failure. `--timeout` defaults to 30s. Interrupts cancel API requests. All remote operations are read-only, even when the HTTP method is POST. `--read-only` additionally blocks local profile changes and binary updates; `update --check` remains available.
+Data goes to stdout; diagnostics/errors go to stderr. JSON/YAML modes also format errors structurally. Exit status is 0 for success and 1 for failure (2 if the CLI crashes). `--timeout` defaults to 30s. Interrupts cancel API requests. All remote operations are read-only, even when the HTTP method is POST. `--read-only` additionally blocks local profile changes and binary updates; `update --check` remains available.
 
 ## Advanced recording filters
 
