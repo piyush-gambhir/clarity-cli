@@ -117,10 +117,15 @@ Print build information
 `clarity report-bug -t "<what broke>" -d "<what you ran, expected, got>"` files a GitHub issue on
 piyush-gambhir/clarity-cli (label `agent-report`) through `gh`, or prints a prefilled link without it. The
 last failed command (within 15 minutes) and its error are attached. Everything is scrubbed first: the command
-keeps only command words and flag names; tokens, emails, URLs (site and recording URLs included), hosts, IPs,
-ids and quoted text are removed. An open report with the same title gets a comment instead. Limit: 5 a day.
-`--dry-run` shows the report without filing. It needs no token and is not blocked by `--read-only`. Use it
-for CLI bugs, not for token, quota, input or Clarity outage errors.
+keeps only command words and flag names; the values typed on it are also removed from the error, as are tokens,
+emails, URLs (site and recording URLs included), hosts, IPs, ids, numbers of 6+ digits, names after words like
+"project" or "user", bracketed and quoted text, and non-English words. Reports are public: keep project, site
+and people names, URLs and ids out of the title and description. An open report with the same title gets a
+comment instead. Limit: 5 a day. `--dry-run` shows the report without filing. It needs no token and is not
+blocked by `--read-only`. Use it for CLI bugs, not for token, quota, input or Clarity outage errors.
+
+Turn reporting off with `NO_BUG_REPORTS=1` (every CLI that has report-bug) or `CLARITY_NO_BUG_REPORTS=1`: no
+failure is recorded and `report-bug` refuses to file.
 
 ## Conventions
 
@@ -140,7 +145,8 @@ for CLI bugs, not for token, quota, input or Clarity outage errors.
 | `CLARITY_CONFIG` | Full config file path (default `~/.config/clarity-cli/config.yaml`, XDG-aware) |
 | `CLARITY_READ_ONLY`, `CLARITY_NO_INPUT`, `CLARITY_QUIET`, `CLARITY_VERBOSE` | Behavior switches (`1` or `true`) |
 | `CLARITY_NO_UPDATE_NOTIFIER`, `NO_UPDATE_NOTIFIER` | Turn off the daily update notice (also off under `CI`) |
+| `CLARITY_NO_BUG_REPORTS`, `NO_BUG_REPORTS` | Turn off `report-bug` and the recording of failed commands |
 
 ## Errors
 
-Exit code 1 (a crash exits 2 and suggests `clarity report-bug`). Under `-o json` stderr is `{"error": "...", "status": N, "retry_after": "..."}` (`status` when the API answered). Explicit backend errors fail even when HTTP returned 200. Tokens are redacted from errors.
+Exit code 1 (a crash exits 2 and suggests `clarity report-bug` unless reporting is turned off). Under `-o json` stderr is `{"error": "...", "status": N, "retry_after": "..."}` (`status` when the API answered). Explicit backend errors fail even when HTTP returned 200. Tokens are redacted from errors.

@@ -119,8 +119,10 @@ Agents should read [clarity/SKILL.md](clarity/SKILL.md); the LLM manual is [docs
 - Run commands with `-o json --no-input`; data is on stdout, structured errors on stderr.
 - `export` allows only 10 requests per project per day: plan dimensions first and never retry in a loop.
 - `clarity commands resolve -- <args>` says whether a command line reads or writes, without running it.
-- `clarity report-bug -t "what broke"` files a scrubbed GitHub issue (with the last failed command attached) so
-  agents can report CLI bugs as they hit them. Site URLs, emails, ids, and tokens are removed first.
+- `clarity report-bug -t "what broke"` files a scrubbed, public GitHub issue (with the last failed command
+  attached) so agents can report CLI bugs as they hit them. Site URLs, emails, ids, names, and tokens are
+  removed first. Preview with `--dry-run`; turn it off with `NO_BUG_REPORTS=1` (all CLIs) or
+  `CLARITY_NO_BUG_REPORTS=1`.
 
 ## Authentication and profiles
 
@@ -154,6 +156,7 @@ For CI, set `CLARITY_API_TOKEN` through your secret manager and use `--no-input`
 | `CLARITY_VERBOSE` | Log method/URL/status, not headers or request bodies |
 | `CLARITY_READ_ONLY` | Block local credential modifications and self-update |
 | `CLARITY_NO_UPDATE_NOTIFIER`, `NO_UPDATE_NOTIFIER` | Any non-empty value turns off the update check and notice |
+| `CLARITY_NO_BUG_REPORTS`, `NO_BUG_REPORTS` | `1`/`true` turns off `report-bug` and the recording of failed commands |
 | `CI` | Any non-empty value turns off the update check and notice |
 
 ## Output and automation

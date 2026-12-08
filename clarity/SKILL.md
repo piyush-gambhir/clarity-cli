@@ -78,10 +78,13 @@ feature you need is missing, report it right away (no need to ask):
 clarity report-bug -t "<one line: what broke>" -d "<what you ran, expected, and got>"
 ```
 
-The last failed command and its error are attached and scrubbed automatically (values, URLs, ids, emails,
-hosts, tokens removed); it prints the issue URL. `--dry-run` shows the report first. It needs no token and
-spends no Clarity quota. Don't report missing or invalid tokens, the daily export quota (HTTP 429), your own
-invalid input, or Clarity outages (HTTP 5xx). Keep project ids and URLs out of the title and description.
+The last failed command and its error are attached and scrubbed automatically (values you typed, URLs, ids,
+names, numbers, emails, hosts, tokens removed); it prints the issue URL. `--dry-run` shows the report first. It
+needs no token and spends no Clarity quota. Reports are **public**: describe the behavior, never the data. No
+project, site, page or people names, no URLs and no ids in the title or description. Don't report missing or
+invalid tokens, the daily export quota (HTTP 429), your own invalid input, or Clarity outages (HTTP 5xx). If it
+says bug reports are turned off (`NO_BUG_REPORTS` or `CLARITY_NO_BUG_REPORTS`), don't report and don't work
+around it.
 
 ## Errors
 

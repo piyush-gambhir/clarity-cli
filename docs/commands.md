@@ -329,8 +329,13 @@ The last failed clarity command (if it failed in the last 15 minutes) is attache
 automatically. Everything is scrubbed before it leaves your machine: the
 command keeps only its words and flag names, and tokens, emails, URLs (your
 site and recording URLs included), hosts, IPs, ids and quoted text are removed
-from the error and from your title and description. The report includes the
-CLI version, OS and auth method, never your project, sites or account.
+from the error and from your title and description, as are the values you
+typed if the server echoes them back. The report includes the CLI version, OS
+and auth method, never your project, sites or account.
+
+Reports are public. To turn reporting off, set NO_BUG_REPORTS=1 (every CLI by
+this author) or CLARITY_NO_BUG_REPORTS=1 (this one): nothing is recorded and
+report-bug refuses to file.
 
 Filed with the GitHub CLI (gh) when it is installed and signed in; an open
 report with the same title gets a comment instead of a duplicate. Without gh,

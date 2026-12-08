@@ -17,8 +17,11 @@ Use `clarity --help` and `docs/commands.md` for current flags. See `clarity/SKIL
 ## Bug reports from agents
 
 `clarity report-bug` (`cmd/report.go`, `internal/report`) files scrubbed GitHub issues labeled `agent-report`.
-`Run` in `cmd/root.go` records every failed command (masked) and panic for it; a panic exits 2. It needs no
-token and is not blocked by `--read-only`. `internal/report` is copied verbatim from linear-cli and is
-dependency-free; keep the copies in sync. `reportHosts` may list only public hosts that are identical for
+`Run` in `cmd/root.go` records every failed command (masked, with its typed values removed from the error via
+`MaskArgsValues` and `Config.Values`) and panic for it; a panic exits 2. `NO_BUG_REPORTS` or
+`CLARITY_NO_BUG_REPORTS` turns all of it off (`report.Disabled`; the crash hint is hidden too). Reports are
+public, so scrubbing errs toward removing too much. It needs no token and is not blocked by `--read-only`.
+`internal/report` is copied verbatim from linear-cli, which holds the reference copy; it is dependency-free,
+so change it there first and keep the copies in sync. `reportHosts` may list only public hosts that are identical for
 every user (not `clarity.ms`, whose subdomains may be project-specific; site URLs identify the user). Triage
 with `gh issue list -R piyush-gambhir/clarity-cli --label agent-report`.

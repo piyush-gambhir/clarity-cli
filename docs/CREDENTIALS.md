@@ -71,3 +71,4 @@ redirects. There is no OS keychain support and no token refresh.
 | `CLARITY_QUIET` | `1`/`true` hides informational stderr output |
 | `CLARITY_VERBOSE` | `1`/`true` logs method, URL, and status (no tokens or bodies) |
 | `CLARITY_NO_UPDATE_NOTIFIER` / `NO_UPDATE_NOTIFIER` | Turn off the daily update notice (also off under `CI`) |
+| `CLARITY_NO_BUG_REPORTS` / `NO_BUG_REPORTS` | Turn off `report-bug` and the recording of failed commands |
