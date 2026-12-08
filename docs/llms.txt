@@ -1,0 +1,146 @@
+# Microsoft Clarity CLI
+
+> An unofficial command-line interface for Microsoft Clarity, for people and coding agents. Export dashboard metrics (Data Export API), ask analytics questions, list sampled session recordings, and search Clarity documentation (the HTTPS endpoints used by Microsoft's official MCP server, called directly). Every remote operation is a read. Every command supports `-o json` and `-o yaml`.
+
+This is the machine-readable manual for the `clarity` command-line tool, for LLMs and coding agents.
+
+## About
+
+- **Binary:** `clarity`
+- **Unaffiliated:** independent open-source project; not affiliated with or endorsed by Microsoft.
+- **Platforms:** macOS, Linux, Windows. Go 1.27+ (toolchain 1.27.4) to build from source.
+- **Agent-friendly:** `-o json|yaml`, `--read-only`, `--no-input`, env-var configuration, data on stdout and messages on stderr, JSON errors under `-o json`. No MCP server, Node.js, or LLM key needed.
+
+## Links
+
+- Source: https://github.com/piyush-gambhir/clarity-cli
+- Skill: https://github.com/piyush-gambhir/clarity-cli/blob/main/clarity/SKILL.md
+- Full command reference: https://github.com/piyush-gambhir/clarity-cli/blob/main/docs/commands.md
+- Credentials guide: https://github.com/piyush-gambhir/clarity-cli/blob/main/docs/CREDENTIALS.md
+
+## Install
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/piyush-gambhir/clarity-cli/main/install.sh | sh
+clarity update --yes --no-input   # later: self-update, SHA-256 verified
+```
+
+## Authenticate
+
+- One Data Export API token per project (Clarity > project > Settings > Data Export > Generate new API token). No OAuth, no account-wide token.
+- `clarity auth login --profile NAME`: hidden prompt; `--token-stdin` reads stdin; `--verify` checks it first (spends one export request).
+- `CLARITY_API_TOKEN=...`: use a token without saving it (CI and agents). It overrides the selected profile.
+- Precedence: `--token` > `CLARITY_API_TOKEN` > profile (`--profile` > `CLARITY_PROFILE` > current).
+- `clarity auth status -o json`: effective token source, local only (`--verify` spends one export request).
+
+## Global flags
+
+`-o/--output table|json|yaml`, `--profile`, `--token`, `--timeout` (default 30s), `--read-only` (also blocks local credential changes and self-update), `--no-input`, `-q/--quiet`, `-v/--verbose` (method, URL, status; no tokens or bodies).
+
+## Commands
+
+### analytics
+
+Query analytics through the endpoints used by Microsoft's MCP server
+
+- `clarity analytics query`: Ask a focused analytics question with an explicit time range
+
+### auth
+
+Manage project tokens and named profiles
+
+- `clarity auth list`: List saved project profiles, without tokens
+- `clarity auth login`: Save a project token (hidden prompt, environment, or stdin)
+- `clarity auth logout`: Remove a saved token locally; does not revoke it at Microsoft
+- `clarity auth status`: Show credential source without revealing the token
+- `clarity auth use`: Set the default project profile
+
+### commands
+
+Offline command discovery for agents
+
+- `clarity commands resolve`: Show the command, effect and flags that arguments would run, without running them
+
+### completion
+
+Generate shell completion script
+
+### config
+
+Inspect configuration and select profiles
+
+- `clarity config list-profiles`: List saved project profiles, without tokens
+- `clarity config show`: Show credential source without revealing the token
+- `clarity config use-profile`: Set the default project profile
+
+### docs
+
+Search Microsoft Clarity documentation
+
+- `clarity docs search`: Retrieve documentation snippets (requires a project token)
+
+### export
+
+Export dashboard metrics for the previous 1–3 days
+
+- `clarity export dimensions`: List supported export dimensions (offline)
+
+### login
+
+Save a project token (hidden prompt, environment, or stdin)
+
+### recordings
+
+Find sampled session recordings and interaction timelines
+
+- `clarity recordings filters`: List supported JSON filter fields and enum values (offline)
+- `clarity recordings list`: List up to 250 sampled recordings
+
+### report-bug
+
+Report a bug in this CLI to its maintainers (scrubbed GitHub issue)
+
+### status
+
+Show credential source without revealing the token
+
+### update
+
+Check for or install the latest release
+
+### version
+
+Print build information
+
+## Reporting bugs
+
+`clarity report-bug -t "<what broke>" -d "<what you ran, expected, got>"` files a GitHub issue on
+piyush-gambhir/clarity-cli (label `agent-report`) through `gh`, or prints a prefilled link without it. The
+last failed command (within 15 minutes) and its error are attached. Everything is scrubbed first: the command
+keeps only command words and flag names; tokens, emails, URLs (site and recording URLs included), hosts, IPs,
+ids and quoted text are removed. An open report with the same title gets a comment instead. Limit: 5 a day.
+`--dry-run` shows the report without filing. It needs no token and is not blocked by `--read-only`. Use it
+for CLI bugs, not for token, quota, input or Clarity outage errors.
+
+## Conventions
+
+- `export`: aggregate metrics for the previous 1, 2, or 3 days (`--days`), up to 3 `--dimension`s (`Browser`, `Device`, `Country/Region`, `OS`, `Source`, `Medium`, `Campaign`, `Channel`, `URL`; list them offline with `export dimensions`). 10 requests per project per day, 1,000 rows, no pagination. Plan the call; never retry 429 in a loop.
+- `analytics query QUESTION --timezone ZONE`: a focused natural-language question with an explicit time range, interpreted by Microsoft's backend (default timezone UTC).
+- `recordings list` (alias `sessions list`): a sample of at most 250 sessions (`--count`, default 100), never all sessions. Filters: `--device` (`PC`, not `Desktop`), `--browser`, `--os`, `--country`, `--url` (substring), `--rage-clicks`, `--dead-clicks`, `--quick-backs`, `--excessive-scroll` (`=false` is explicit), `--javascript-error`, `--event`, and more; `--filters-file` for the JSON schema shown by `recordings filters`. `--sort SessionStart_DESC|SessionDuration_DESC|...`.
+- Dates accept RFC 3339 or `YYYY-MM-DD` (midnight UTC); a date-only `--end` excludes that day. Without dates, recordings cover the last 2 days (`--days`).
+- Empty or zero results are returned as is, not turned into errors; verify unexpected results against the dashboard. No automatic retries.
+- All remote commands read data. `auth login/logout/use` change local configuration and `update` replaces the binary; `--read-only` blocks those. `clarity commands resolve -- <args>` reports a command's effect without running it.
+
+## Environment variables
+
+| Variable | Meaning |
+| --- | --- |
+| `CLARITY_API_TOKEN` | Project token; overrides saved profiles |
+| `CLARITY_PROFILE` | Profile to use |
+| `CLARITY_CONFIG` | Full config file path (default `~/.config/clarity-cli/config.yaml`, XDG-aware) |
+| `CLARITY_READ_ONLY`, `CLARITY_NO_INPUT`, `CLARITY_QUIET`, `CLARITY_VERBOSE` | Behavior switches (`1` or `true`) |
+| `CLARITY_NO_UPDATE_NOTIFIER`, `NO_UPDATE_NOTIFIER` | Turn off the daily update notice (also off under `CI`) |
+
+## Errors
+
+Exit code 1 (a crash exits 2 and suggests `clarity report-bug`). Under `-o json` stderr is `{"error": "...", "status": N, "retry_after": "..."}` (`status` when the API answered). Explicit backend errors fail even when HTTP returned 200. Tokens are redacted from errors.

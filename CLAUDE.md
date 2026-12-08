@@ -11,4 +11,14 @@ Use `clarity --help` and `docs/commands.md` for current flags. See `clarity/SKIL
 - Preserve stdout as command data and stderr as diagnostics. All endpoints are remote reads, including the MCP backend POSTs.
 - Keep request bodies aligned with the upstream source linked in README. In particular, recording sort values are numeric and dates appear at both top level and under filters.date.
 - Do not turn empty analytics into an error or manufacture missing results. Explicit application errors should fail with a nonzero exit code.
-- Document user-visible changes and regenerate command docs when flags change.
+- Document user-visible changes (README.md, `clarity/SKILL.md`, `docs/llms.txt`, which lists every top-level
+  command, and `docs/CREDENTIALS.md`) and regenerate command docs when flags change.
+
+## Bug reports from agents
+
+`clarity report-bug` (`cmd/report.go`, `internal/report`) files scrubbed GitHub issues labeled `agent-report`.
+`Run` in `cmd/root.go` records every failed command (masked) and panic for it; a panic exits 2. It needs no
+token and is not blocked by `--read-only`. `internal/report` is copied verbatim from linear-cli and is
+dependency-free; keep the copies in sync. `reportHosts` may list only public hosts that are identical for
+every user (not `clarity.ms`, whose subdomains may be project-specific; site URLs identify the user). Triage
+with `gh issue list -R piyush-gambhir/clarity-cli --label agent-report`.
