@@ -11,6 +11,8 @@ make docs
 
 Run `gofmt -w .` within `cli-go/` after Go changes. HTTP tests must use fake transports or local test servers and must not contact Clarity. Configuration tests use temporary directories. Never commit project tokens or captured customer recordings.
 
+When commands, flags, or auth change, update `README.md`, `clarity/SKILL.md`, `docs/llms.txt` (lists every top-level command), and `docs/CREDENTIALS.md`, and run `make docs`.
+
 Add endpoint contracts in `internal/client`, command composition in `cmd`, and output logic in `internal/output`. Keep local input validation ahead of credential resolution/network requests. The published Export contract and the upstream MCP implementation are distinct compatibility surfaces; avoid assuming they share quotas or date limits.
 
 Submit changes through a pull request. Commits must be signed. The default branch requires linear history, resolved review threads, and passing Go CI and CodeQL checks; squash or rebase merges are supported.
