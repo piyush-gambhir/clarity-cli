@@ -6,30 +6,118 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  changes:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.filter.outputs.go }}
+      release_check: ${{ steps.filter.outputs.release_check }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Classify changed paths
+        id: filter
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess
+
+          def emit(go, release_check):
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+                  fh.write(f"go={'true' if go else 'false'}\n")
+                  fh.write(f"release_check={'true' if release_check else 'false'}\n")
+              print(f"changes: go={go} release_check={release_check}")
+
+          if os.environ.get("EVENT_NAME") != "pull_request":
+              emit(True, True)
+              raise SystemExit(0)
+
+          base = os.environ.get("BASE_SHA", "").strip()
+          if not base:
+              emit(True, True)
+              raise SystemExit(0)
+
+          res = subprocess.run(
+              ["git", "diff", "--no-renames", "--name-only", "-z", f"{base}...HEAD"],
+              capture_output=True,
+          )
+          if res.returncode != 0:
+              emit(True, True)
+              raise SystemExit(0)
+
+          files = [p.decode("utf-8", "surrogateescape") for p in res.stdout.split(b"\0") if p]
+          if not files:
+              emit(True, True)
+              raise SystemExit(0)
+
+          go = release_check = False
+          inert_files = {
+              "CLAUDE.md",
+              "CONTRIBUTING.md",
+              "SECURITY.md",
+          }
+
+          for p in files:
+              if p.startswith("cli-go/"):
+                  go = True
+                  release_check = True
+              elif p in ("Makefile", "install.sh", "docs/commands.md"):
+                  go = True
+              elif p in ("LICENSE", "README.md"):
+                  release_check = True
+              elif p in inert_files or p.startswith("docs/") or p.startswith("clarity/"):
+                  continue
+              else:
+                  # Fail open on workflows, shared configs, or unrecognized paths.
+                  go = True
+                  release_check = True
+
+          emit(go, release_check)
+          PY
   test:
+    name: test (${{ matrix.os }})
+    needs: changes
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        os: [ubuntu-24.04, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+        include:
+          - os: ubuntu-24.04
+            runner: ubuntu-24.04-arm
+          - os: macos-latest
+            runner: macos-latest
+          - os: windows-latest
+            runner: windows-latest
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     defaults:
       run:
         working-directory: cli-go
         shell: bash
     steps:
+      - name: Skip unchanged Go checks
+        if: needs.changes.outputs.go == 'false'
+        working-directory: .
+        run: echo "No Go changes detected; skipping test matrix job."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.changes.outputs.go != 'false'
         with:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: needs.changes.outputs.go != 'false'
         id: go
         with:
           go-version-file: cli-go/go.mod
           cache: false
       - name: Restore Go build and module cache
+        if: needs.changes.outputs.go != 'false'
         id: go-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -40,47 +128,55 @@ jobs:
           restore-keys: |
             go-ci-${{ runner.os }}-${{ runner.arch }}-go${{ steps.go.outputs.go-version }}-
       - name: Restore Go analysis tools cache
-        if: matrix.os == 'ubuntu-24.04'
+        if: needs.changes.outputs.go != 'false' && matrix.os == 'ubuntu-24.04'
         id: go-tools-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.go.outputs.GOPATH }}/ci-tools
           key: go-tools-${{ runner.os }}-${{ runner.arch }}-go${{ steps.go.outputs.go-version }}-staticcheck-v0.8.2-govulncheck-v1.10.0
       - name: Install Go analysis tools
-        if: matrix.os == 'ubuntu-24.04' && steps.go-tools-cache.outputs.cache-hit != 'true'
+        if: needs.changes.outputs.go != 'false' && matrix.os == 'ubuntu-24.04' && steps.go-tools-cache.outputs.cache-hit != 'true'
         env:
           GOBIN: ${{ steps.go.outputs.GOPATH }}/ci-tools
         run: |
           mkdir -p "$GOBIN"
           go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
           go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
-      - run: test -z "$(gofmt -l .)"
-      - run: go vet ./...
+      - if: needs.changes.outputs.go != 'false'
+        run: test -z "$(gofmt -l .)"
+      - if: needs.changes.outputs.go != 'false'
+        run: go vet ./...
       - name: Staticcheck
-        if: matrix.os == 'ubuntu-24.04'
+        if: needs.changes.outputs.go != 'false' && matrix.os == 'ubuntu-24.04'
         run: '"${{ steps.go.outputs.GOPATH }}/ci-tools/staticcheck" -checks=all,-ST1000,-ST1003,-ST1005 ./...'
       - name: Vulnerability scan
-        if: matrix.os == 'ubuntu-24.04'
+        if: needs.changes.outputs.go != 'false' && matrix.os == 'ubuntu-24.04'
         run: '"${{ steps.go.outputs.GOPATH }}/ci-tools/govulncheck" ./...'
-      - run: go test -race -count=1 ./...
-      - run: go build ./...
+      - if: needs.changes.outputs.go != 'false' && matrix.os == 'ubuntu-24.04'
+        run: go test -race -count=1 ./...
+      - if: needs.changes.outputs.go != 'false' && matrix.os != 'ubuntu-24.04'
+        run: go test -count=1 ./...
+      - if: needs.changes.outputs.go != 'false'
+        run: go build ./...
       - name: Verify generated command docs
+        if: needs.changes.outputs.go != 'false' && matrix.os == 'ubuntu-24.04'
         run: |
           go run ./tools/gendocs > ../docs/commands.md
           git diff --exit-code -- ../docs/commands.md
       - name: Verify source install
+        if: needs.changes.outputs.go != 'false'
         run: |
           install_dir="$(mktemp -d)"
           make install "INSTALL_DIR=$install_dir"
           "$install_dir/clarity" version
       - name: Save Go analysis tools cache
-        if: matrix.os == 'ubuntu-24.04' && github.ref == 'refs/heads/main' && steps.go-tools-cache.outputs.cache-hit != 'true'
+        if: needs.changes.outputs.go != 'false' && matrix.os == 'ubuntu-24.04' && github.ref == 'refs/heads/main' && steps.go-tools-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.go.outputs.GOPATH }}/ci-tools
           key: ${{ steps.go-tools-cache.outputs.cache-primary-key }}
       - name: Save Go build and module cache
-        if: github.ref == 'refs/heads/main' && steps.go-cache.outputs.cache-hit != 'true'
+        if: needs.changes.outputs.go != 'false' && github.ref == 'refs/heads/main' && steps.go-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -89,18 +185,25 @@ jobs:
           key: ${{ steps.go-cache.outputs.cache-primary-key }}
 
   release-check:
-    runs-on: ubuntu-24.04
+    needs: changes
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     steps:
+      - name: Skip unchanged release checks
+        if: needs.changes.outputs.release_check == 'false'
+        run: echo "No Go or release packaging changes detected; skipping release-check job."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.changes.outputs.release_check != 'false'
         with:
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: needs.changes.outputs.release_check != 'false'
         with:
           go-version-file: cli-go/go.mod
           cache-dependency-path: cli-go/go.sum
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        if: needs.changes.outputs.release_check != 'false'
         with:
           distribution: goreleaser
           version: v2.20.3
