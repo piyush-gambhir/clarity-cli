@@ -25,17 +25,43 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        id: go
         with:
           go-version-file: cli-go/go.mod
-          cache-dependency-path: cli-go/go.sum
+          cache: false
+      - name: Restore Go build and module cache
+        id: go-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ steps.go.outputs.GOMODCACHE }}
+            ${{ steps.go.outputs.GOCACHE }}
+          key: go-ci-${{ runner.os }}-${{ runner.arch }}-go${{ steps.go.outputs.go-version }}-${{ hashFiles('cli-go/go.sum') }}
+          restore-keys: |
+            go-ci-${{ runner.os }}-${{ runner.arch }}-go${{ steps.go.outputs.go-version }}-
+      - name: Restore Go analysis tools cache
+        if: matrix.os == 'ubuntu-24.04'
+        id: go-tools-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.go.outputs.GOPATH }}/ci-tools
+          key: go-tools-${{ runner.os }}-${{ runner.arch }}-go${{ steps.go.outputs.go-version }}-staticcheck-v0.8.2-govulncheck-v1.10.0
+      - name: Install Go analysis tools
+        if: matrix.os == 'ubuntu-24.04' && steps.go-tools-cache.outputs.cache-hit != 'true'
+        env:
+          GOBIN: ${{ steps.go.outputs.GOPATH }}/ci-tools
+        run: |
+          mkdir -p "$GOBIN"
+          go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
       - name: Staticcheck
         if: matrix.os == 'ubuntu-24.04'
-        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 -checks=all,-ST1000,-ST1003,-ST1005 ./...
+        run: '"${{ steps.go.outputs.GOPATH }}/ci-tools/staticcheck" -checks=all,-ST1000,-ST1003,-ST1005 ./...'
       - name: Vulnerability scan
         if: matrix.os == 'ubuntu-24.04'
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+        run: '"${{ steps.go.outputs.GOPATH }}/ci-tools/govulncheck" ./...'
       - run: go test -race -count=1 ./...
       - run: go build ./...
       - name: Verify generated command docs
@@ -47,6 +73,21 @@ jobs:
           install_dir="$(mktemp -d)"
           make install "INSTALL_DIR=$install_dir"
           "$install_dir/clarity" version
+      - name: Save Go analysis tools cache
+        if: matrix.os == 'ubuntu-24.04' && github.ref == 'refs/heads/main' && steps.go-tools-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.go.outputs.GOPATH }}/ci-tools
+          key: ${{ steps.go-tools-cache.outputs.cache-primary-key }}
+      - name: Save Go build and module cache
+        if: github.ref == 'refs/heads/main' && steps.go-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ steps.go.outputs.GOMODCACHE }}
+            ${{ steps.go.outputs.GOCACHE }}
+          key: ${{ steps.go-cache.outputs.cache-primary-key }}
+
   release-check:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
