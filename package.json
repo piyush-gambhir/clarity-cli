@@ -1,0 +1,12 @@
+{
+  "name": "clarity-cli-workspace",
+  "private": true,
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "web:build": "node web/build.mjs",
+    "web:dev": "npm --prefix web run dev",
+    "web:check": "node --check web/public/site.js && node web/build.mjs"
+  }
+}

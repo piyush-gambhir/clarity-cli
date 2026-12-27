@@ -220,3 +220,10 @@ make docs       # refresh docs/commands.md from actual flags
 Layout follows the CLI suite: Go implementation in `cli-go/`, user docs in `docs/`, agent skill in `clarity/`, CI/release workflows in `.github/`. Release tags `v*` trigger GoReleaser to produce macOS/Linux/Windows binaries and checksums. Run CI before tagging. No repository, release, remote data, or deployment is created by building locally.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CLAUDE.md](CLAUDE.md), and [the agent skill](clarity/SKILL.md). MIT licensed.
+
+## Website workspace
+
+The product site lives in [`web`](web). From the repository root, run
+`make web-dev` for a local preview on port 3000 (Python 3 and npm), or
+`make web-check` to check the scripts and links and build the static site in
+`web/.output` with Node.js. The website has no runtime dependencies.
