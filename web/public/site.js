@@ -52,3 +52,14 @@ search.addEventListener("input", () => {
         ? "1 match"
         : count + " matches";
 });
+
+const options = document.querySelectorAll(".switch button");
+const scenes = document.querySelectorAll(".scene");
+options.forEach((option, index) =>
+  option.addEventListener("click", () => {
+    options.forEach((item, i) => {
+      item.setAttribute("aria-pressed", String(i === index));
+      scenes[i].hidden = i !== index;
+    });
+  }),
+);
