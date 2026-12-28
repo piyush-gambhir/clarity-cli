@@ -1,9 +1,10 @@
 {
   "name": "@clarity-cli/web",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "check": "node --check public/site.js && node build.mjs",
+    "check": "node --check public/site.js && node --check public/dots.js && node --check public/cards.js && node build.mjs",
     "dev": "node build.mjs && python3 -m http.server 3000 --bind 127.0.0.1 --directory .output",
     "build:cloudflare": "node build.mjs --cloudflare"
   }

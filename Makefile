@@ -8,4 +8,4 @@ web-dev:
 web-build:
 	cd web && node build.mjs
 web-check:
-	cd web && node --check public/site.js && node build.mjs
+	cd web && npm run check
