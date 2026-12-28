@@ -7,6 +7,8 @@ process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 
 const site = "clarity-cli";
 const reference = "../docs/commands.md";
+/** The groups a phone shows before "Show all". */
+const main = ["export", "analytics", "recordings", "docs", "auth", "commands"];
 
 const html = await readFile("public/index.html", "utf8");
 const artwork = JSON.parse(await readFile("artwork.json", "utf8"));
@@ -97,6 +99,12 @@ function commands() {
   const entry = (name, about, blocks) =>
     `<details class="entry"><summary><span><code>${escape(name)}</code>${escape(about)}</span>${arrow}</summary><div class="help">${blocks.join("")}</div></details>`;
 
+  /** Marks a group that a phone folds away. */
+  const fold = (html, first) =>
+    main.includes(first)
+      ? html
+      : html.replace(/class="(entry|group)"/, 'class="$1 more"');
+  assert(main.every((first) => manual.includes(` ${first}\n`)), "main groups");
   const groups = new Map();
   for (const section of sections) {
     const [name, ...lines] = section.trim().split("\n");
@@ -111,7 +119,7 @@ function commands() {
       .replace(/^```.*\n/, "")
       .split(/\n{2,}/)[0]
       .replace(/\s+/g, " ");
-    const about = lead.match(/^.*?\.(?= |$)/)?.[0].slice(0, -1) ?? lead;
+    const about = lead.match(/^.*?[^.]\.(?= |$)/)?.[0].slice(0, -1) ?? lead;
     const blocks = body
       .split(/^```.*\n?/m)
       .flatMap((text, index) =>
@@ -130,17 +138,17 @@ function commands() {
 
   const shared = intro.match(/```text\n([\s\S]*?)\n```/)?.[1];
   const flags = shared
-    ? entry("Global flags", "Work with every command", [
+    ? fold(entry("Global flags", "Work with every command", [
         `<pre class="terminal" tabindex="0"><code>${escape(shared)}</code></pre>`,
-      ])
+      ]))
     : "";
   return (
     flags +
-    [...groups.values()]
-      .map(([head, ...rest]) => {
-        if (!rest.length) return head.html;
+    [...groups]
+      .map(([first, [head, ...rest]]) => {
+        if (!rest.length) return fold(head.html, first);
         const many = `${rest.length} command${rest.length === 1 ? "" : "s"}`;
-        return `<details class="group"><summary><span><code>${escape(head.name)}</code>${escape(head.about)}</span><b>${many}</b>${arrow}</summary><div class="inside">${head.html}${rest.map(({ html }) => html).join("")}</div></details>`;
+        return fold(`<details class="group"><summary><span><code>${escape(head.name)}</code>${escape(head.about)}</span><b>${many}</b>${arrow}</summary><div class="inside">${head.html}${rest.map(({ html }) => html).join("")}</div></details>`, first);
       })
       .join("\n")
   );

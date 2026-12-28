@@ -1,4 +1,4 @@
-/* global document, window, navigator, setTimeout, clearTimeout, IntersectionObserver */
+/* global document, window, navigator, matchMedia, setTimeout, clearTimeout, IntersectionObserver */
 import { throwCards } from "./cards.js";
 import { animateDots } from "./dots.js";
 
@@ -118,6 +118,37 @@ throwCards(
   (button) => copyFrom(button, button.dataset.command),
 );
 
+// Three proofs side by side on a wide screen. On a narrow one each folds up under its heading.
+const narrow = matchMedia("(max-width: 59.99rem)");
+const headings = all(".proof h3").map((heading) => [
+  heading,
+  heading.textContent,
+]);
+const foldProofs = () => {
+  for (const [heading, title] of headings) {
+    heading.textContent = title;
+    if (!narrow.matches) continue;
+    const button = document.createElement("button");
+    button.type = "button";
+    const proof = heading.parentElement;
+    button.setAttribute(
+      "aria-expanded",
+      String(proof.classList.contains("open")),
+    );
+    button.textContent = title;
+    button.insertAdjacentHTML("beforeend", icon("down"));
+    button.addEventListener("click", () =>
+      button.setAttribute(
+        "aria-expanded",
+        String(proof.classList.toggle("open")),
+      ),
+    );
+    heading.replaceChildren(button);
+  }
+};
+foldProofs();
+narrow.addEventListener("change", foldProofs);
+
 // Commands on their way to the service. They only move while you can see them.
 const gate = document.querySelector(".gate");
 if (gate) {
@@ -153,9 +184,9 @@ if (quota) {
     button.addEventListener("click", () => {
       const cost = Number(button.dataset.cost);
       const command = button.querySelector("code").textContent;
-      if (!cost) return show(`${command} never leaves your machine. Free.`);
+      if (!cost) return show(`${command} sends nothing to Microsoft. Free.`);
       if (spent === cells.length)
-        return show("That was the last one. Clarity now answers 429 for the day.");
+        return show("Nothing left today. Clarity answers with a 429 error.");
       spent += cost;
       show(`${command} used one request.`);
     });
@@ -170,10 +201,14 @@ const search = document.querySelector("#commands input");
 const count = document.querySelector("#commands [role=status]");
 const entries = all("#commands .entry");
 const groups = all("#commands .group");
+const commands = document.querySelector("#commands");
+let unfolded = false;
 const corpus = entries.map((entry) => entry.textContent.toLowerCase());
 search.addEventListener("input", () => {
   const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let found = 0;
+  // A search looks through every command, folded away or not.
+  commands.classList.toggle("folded", !unfolded && !words.length);
   entries.forEach((entry, index) => {
     entry.hidden = !words.every((word) => corpus[index].includes(word));
     if (!entry.hidden) found++;
@@ -188,6 +223,11 @@ search.addEventListener("input", () => {
     : found === 0
       ? "Nothing matches. Try a shorter word."
       : `${found} ${found === 1 ? "command" : "commands"}`;
+});
+document.querySelector(".show-all").addEventListener("click", () => {
+  unfolded = true;
+  commands.classList.remove("folded");
+  commands.querySelector(".more summary").focus();
 });
 document.querySelector(".find").addEventListener("click", (event) => {
   event.preventDefault();

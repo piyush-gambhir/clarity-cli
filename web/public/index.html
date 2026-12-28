@@ -20,7 +20,11 @@
     <script>
       document.documentElement.classList.add("js");
     </script>
-    <script type="module" src="site.js"></script>
+    <script
+      type="module"
+      src="site.js"
+      onerror="document.documentElement.classList.remove('js')"
+    ></script>
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -70,7 +74,7 @@
                   <a href="#setup" class="all-steps">All the steps <svg class="icon" aria-hidden="true"><use href="#down" /></svg></a>
                 </div>
               </div>
-              <div class="way" role="tabpanel" id="way-install" aria-labelledby="way-1">
+              <div class="way off" role="tabpanel" id="way-install" aria-labelledby="way-1">
                 <div>
                   <p>For macOS and Linux. Read the script first if you like.</p>
                   <code class="what" id="copy-install">curl -fsSL https://raw.githubusercontent.com/piyush-gambhir/clarity-cli/main/install.sh | sh</code>
@@ -80,7 +84,7 @@
                   <a href="#setup" class="all-steps">All the steps <svg class="icon" aria-hidden="true"><use href="#down" /></svg></a>
                 </div>
               </div>
-              <div class="way" role="tabpanel" id="way-sign-in" aria-labelledby="way-2">
+              <div class="way off" role="tabpanel" id="way-sign-in" aria-labelledby="way-2">
                 <div>
                   <p>Paste your project’s token when it asks. It stays hidden.</p>
                   <code class="what" id="copy-sign-in">clarity auth login --profile my-website</code>
@@ -130,7 +134,7 @@
               </div>
             </div>
 
-            <div class="session" role="tabpanel" id="session-1" aria-labelledby="ask-1">
+            <div class="session off" role="tabpanel" id="session-1" aria-labelledby="ask-1">
               <div class="asked">
                 <h3>Where do people rage click?</h3>
                 <div>
@@ -154,14 +158,14 @@
               </div>
             </div>
 
-            <div class="session" role="tabpanel" id="session-2" aria-labelledby="ask-2">
+            <div class="session off" role="tabpanel" id="session-2" aria-labelledby="ask-2">
               <div class="asked">
                 <h3>Which sites can you read?</h3>
                 <div>
                   <div class="line"><code>clarity auth list</code></div>
                   <div class="line"><code>clarity auth use staging</code></div>
                 </div>
-                <p class="soft">Two: my-website and staging. I switched to staging. None of this uses up your exports, because it never leaves your machine.</p>
+                <p class="soft">Two: my-website and staging. I switched to staging. Neither command sends anything to Microsoft, so your exports are safe.</p>
               </div>
               <div class="result">
                 <div class="result-bar"><h4>Sample result</h4><button type="button" class="raw" aria-pressed="false">Raw output</button></div>
@@ -186,7 +190,7 @@ current_profile  staging</pre>
       <section class="cards">
         <div class="wrap">
           <h2>Every card is one command</h2>
-          <p class="lead">Pick one to copy the command behind it. <span class="motion">Or throw it.</span></p>
+          <p class="lead needs-js">Pick one to copy the command behind it. <span class="motion">Or throw it.</span></p>
         </div>
         <ul class="fan">
           <li>
@@ -213,38 +217,45 @@ current_profile  staging</pre>
             </button>
           </li>
           <li>
-            <button type="button" aria-label="Copy clarity export --days 3 --dimension URL" data-command="clarity export --days 3 --dimension URL" style="--fill: #f5a3cf">
+            <button type="button" aria-label="Copy clarity export dimensions" data-command="clarity export dimensions" style="--fill: #f5a3cf">
               <svg viewBox="0 0 200 214" aria-hidden="true">
-                <text class="t2" y="38"><tspan x="16">Rage clicks,</tspan><tspan x="16" dy="22">page by page</tspan></text>
-                <rect x="12" y="78" width="176" height="126" rx="12" fill="#fff" />
-                <text class="strong" x="26" y="102">/checkout</text><text class="t2 end bad" x="174" y="104">9.1%</text><rect x="26" y="111" width="148" height="8" rx="4" style="fill: var(--card-bad)" />
-                <text x="26" y="143">/pricing</text><text class="strong end" x="174" y="143">2.3%</text><rect x="26" y="150" width="37" height="8" rx="4" style="fill: var(--card-ink)" />
-                <text x="26" y="180">/</text><text class="strong end" x="174" y="180">0.6%</text><rect x="26" y="187" width="10" height="8" rx="4" style="fill: var(--card-ink)" />
+                <text class="t2" y="38"><tspan x="16">Nine ways to</tspan><tspan x="16" dy="22">split a number</tspan></text>
+                <rect x="16" y="84" width="64" height="24" rx="12" style="fill: var(--card-ink)" /><text class="strong on-dark" x="48" y="100.2" text-anchor="middle">Browser</text>
+                <rect x="86" y="84" width="56" height="24" rx="12" style="fill: #fff" /><text class="strong" x="114" y="100.2" text-anchor="middle">Device</text>
+                <rect x="148" y="84" width="36" height="24" rx="12" style="fill: #fff" /><text class="strong" x="166" y="100.2" text-anchor="middle">OS</text>
+                <rect x="16" y="114" width="104" height="24" rx="12" style="fill: #fff" /><text class="strong" x="68" y="130.2" text-anchor="middle">Country/Region</text>
+                <rect x="126" y="114" width="42" height="24" rx="12" style="fill: var(--card-ink)" /><text class="strong on-dark" x="147" y="130.2" text-anchor="middle">URL</text>
+                <rect x="16" y="144" width="58" height="24" rx="12" style="fill: #fff" /><text class="strong" x="45" y="160.2" text-anchor="middle">Source</text>
+                <rect x="80" y="144" width="62" height="24" rx="12" style="fill: #fff" /><text class="strong" x="111" y="160.2" text-anchor="middle">Medium</text>
+                <rect x="16" y="174" width="66" height="24" rx="12" style="fill: #fff" /><text class="strong" x="49" y="190.2" text-anchor="middle">Channel</text>
+                <rect x="88" y="174" width="76" height="24" rx="12" style="fill: var(--card-ink)" /><text class="strong on-dark" x="126" y="190.2" text-anchor="middle">Campaign</text>
               </svg>
-              <span class="fan-command"><code data-label><span>clarity</span> <span>export</span> <span>--days</span> <span>3</span> <span>--dimension</span> <span>URL</span></code><svg class="icon" aria-hidden="true"><use href="#copy" /></svg></span>
+              <span class="fan-command"><code data-label><span>clarity</span> <span>export</span> <span>dimensions</span></code><svg class="icon" aria-hidden="true"><use href="#copy" /></svg></span>
             </button>
           </li>
           <li>
-            <button type="button" aria-label="Copy clarity export --days 3 --dimension Device" data-command="clarity export --days 3 --dimension Device" style="--fill: var(--accent)">
+            <button type="button" aria-label="Copy clarity recordings list --sort SessionDuration_DESC --count 25" data-command="clarity recordings list --sort SessionDuration_DESC --count 25" style="--fill: var(--accent)">
               <svg viewBox="0 0 200 214" aria-hidden="true">
-                <text class="t1" x="16" y="34">Sessions</text><text class="end" x="184" y="34">Last 3 days</text>
-                <rect x="16" y="68" width="50" height="116" rx="10" style="fill: var(--card-ink)" /><rect x="75" y="99" width="50" height="85" rx="10" style="fill: var(--card-ink)" /><rect x="134" y="173" width="50" height="11" rx="5" style="fill: var(--card-ink)" />
-                <text class="strong" x="41" y="60" text-anchor="middle">1,284</text><text class="strong" x="100" y="91" text-anchor="middle">942</text><text class="strong" x="159" y="165" text-anchor="middle">118</text>
-                <text x="41" y="202" text-anchor="middle">PC</text><text x="100" y="202" text-anchor="middle">Mobile</text><text x="159" y="202" text-anchor="middle">Tablet</text>
+                <text class="t2" y="38"><tspan x="16">Longest visits</tspan><tspan x="16" dy="22">come first</tspan></text>
+                <rect x="12" y="76" width="176" height="27" rx="8" style="fill: var(--card-ink)" /><path d="m24 83 11 6.5-11 6.5Z" style="fill: var(--highlight)" />
+                <rect x="12" y="109" width="132" height="27" rx="8" style="fill: var(--card-ink)" /><path d="m24 116 11 6.5-11 6.5Z" style="fill: #fff" />
+                <rect x="12" y="142" width="92" height="27" rx="8" style="fill: var(--card-ink)" /><path d="m24 149 11 6.5-11 6.5Z" style="fill: #fff" />
+                <rect x="12" y="175" width="54" height="27" rx="8" style="fill: var(--card-ink)" /><path d="m24 182 11 6.5-11 6.5Z" style="fill: #fff" />
+                <text class="strong end" x="184" y="196">25 sessions</text>
               </svg>
-              <span class="fan-command"><code data-label><span>clarity</span> <span>export</span> <span>--days</span> <span>3</span> <span>--dimension</span> <span>Device</span></code><svg class="icon" aria-hidden="true"><use href="#copy" /></svg></span>
+              <span class="fan-command"><code data-label><span>clarity</span> <span>recordings</span> <span>list</span> <span>--sort</span> <span>SessionDuration_DESC</span> <span>--count</span> <span>25</span></code><svg class="icon" aria-hidden="true"><use href="#copy" /></svg></span>
             </button>
           </li>
           <li>
-            <button type="button" class="dark" aria-label="Copy clarity auth use staging" data-command="clarity auth use staging" style="--fill: var(--card-deep)">
+            <button type="button" class="dark" aria-label="Copy clarity docs search &quot;How do I track custom events?&quot;" data-command='clarity docs search "How do I track custom events?"' style="--fill: var(--card-deep)">
               <svg viewBox="0 0 200 214" aria-hidden="true">
-                <text class="t2" y="38"><tspan x="16">One login for</tspan><tspan x="16" dy="22">each site</tspan></text>
-                <rect x="12" y="84" width="176" height="52" rx="10" style="fill: var(--card-deeper)" /><circle class="stroke" cx="38" cy="110" r="9" stroke-width="2.4" style="stroke: var(--card-fog)" />
-                <text class="t1" x="60" y="107">my-website</text><text class="fog" x="60" y="123">Token saved</text>
-                <rect x="12" y="144" width="176" height="60" rx="10" style="fill: var(--highlight)" /><circle cx="38" cy="174" r="12" style="fill: var(--card-ink)" /><path class="stroke" d="m32.5 174.5 4 4 7.500-8.500" stroke-width="2.6" style="stroke: #fff" />
-                <text class="t1" x="60" y="171" style="fill: var(--card-ink)">staging</text><text x="60" y="187" style="fill: var(--card-ink)">In use now</text>
+                <text class="t2" y="38"><tspan x="16">Ask the manual</tspan></text>
+                <path d="M100 74c-22-14-54-14-84-8v112c30-6 62-6 84 8Z" fill="#fff" /><path d="M100 74c22-14 54-14 84-8v112c-30-6-62-6-84 8Z" fill="#fff" />
+                <path class="stroke" d="M100 76V184" stroke-width="3" style="stroke: var(--card-deep)" />
+                <path class="stroke" d="M30 90q28-4 54 4M30 108q28-4 54 4M30 126q28-4 54 4M116 94q26-8 54-4M116 148q26-8 54-4" stroke-width="5" style="stroke: var(--card-fog)" />
+                <rect x="112" y="106" width="62" height="26" rx="6" style="fill: var(--highlight)" /><text class="strong" x="143" y="123" text-anchor="middle" style="fill: var(--card-ink)">events</text>
               </svg>
-              <span class="fan-command"><code data-label><span>clarity</span> <span>auth</span> <span>use</span> <span>staging</span></code><svg class="icon" aria-hidden="true"><use href="#copy" /></svg></span>
+              <span class="fan-command"><code data-label><span>clarity</span> <span>docs</span> <span>search</span> <span>"How</span> <span>do</span> <span>I</span> <span>track</span> <span>custom</span> <span>events?"</span></code><svg class="icon" aria-hidden="true"><use href="#copy" /></svg></span>
             </button>
           </li>
         </ul>
@@ -253,36 +264,36 @@ current_profile  staging</pre>
 
       <section class="wrap">
         <h2>Ten exports a day. Spend them well.</h2>
-        <p class="lead">Microsoft gives each project 10 export requests a day. Press a command to see what it costs.</p>
+        <p class="lead">Microsoft gives each project 10 export requests a day. <span class="needs-js">Press a command to see what it costs.</span></p>
         <div class="panel quota">
           <div>
             <p class="quota-count"><span class="quota-left">10</span> left today</p>
             <div class="quota-day" aria-hidden="true" style="margin-top: 1rem"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <p class="quota-note" aria-live="polite">Checking your setup is free. Only a request to the export service counts.</p>
-            <button type="button" class="quota-reset">Start the day again</button>
+            <button type="button" class="quota-reset needs-js">Start the day again</button>
           </div>
-          <div class="quota-costs">
+          <div class="quota-costs needs-js">
             <button type="button" data-cost="1"><code>clarity export --dimension URL</code><span>1 request</span></button>
             <button type="button" data-cost="1"><code>clarity auth status --verify</code><span>1 request</span></button>
             <button type="button" data-cost="0"><code>clarity auth status</code><span>Free</span></button>
             <button type="button" data-cost="0"><code>clarity export dimensions</code><span>Free</span></button>
-            <button type="button" data-cost="0"><code>clarity commands resolve -- export</code><span>Free</span></button>
+            <button type="button" data-cost="0"><code>clarity commands resolve</code><span>Free</span></button>
           </div>
         </div>
         <div class="proofs">
-          <div>
+          <div class="proof">
             <h3>It checks before it asks</h3>
-            <p>An agent can look up what a command would do. Nothing runs, and nothing is sent.</p>
+            <p>An agent can look up what a command would do. Nothing runs, and nothing is sent to Microsoft.</p>
             <pre class="terminal">clarity commands resolve -- recordings list --rage-clicks | jq -c '{command, effect}'
 <span class="dim">{"command":"clarity recordings list","effect":"read"}</span></pre>
           </div>
-          <div>
+          <div class="proof">
             <h3>It only reads Clarity</h3>
-            <p>Nothing here can change your project. Add --read-only and your saved logins are safe too.</p>
+            <p>Nothing here can change your project, and --read-only protects your saved logins too. The one thing it can publish is a bug report about itself, on GitHub, with report-bug.</p>
             <pre class="terminal">clarity --read-only auth use staging
 <span class="stop">Error: clarity auth use changes local state and is blocked by --read-only</span></pre>
           </div>
-          <div>
+          <div class="proof">
             <h3>It stops at the limit</h3>
             <p>Out of exports? You get a clear error as data, and it never keeps retrying behind your back.</p>
             <pre class="terminal">clarity export -o json
@@ -308,7 +319,7 @@ current_profile  staging</pre>
           <li>
             <div>
               <h3>Install it</h3>
-              <p>This puts the latest release in ~/.local/bin, after checking the download. Make sure that folder is on your PATH.</p>
+              <p>This puts the latest release in ~/.local/bin. Make sure that folder is on your PATH.</p>
               <div class="line"><code>curl -fsSL https://raw.githubusercontent.com/piyush-gambhir/clarity-cli/main/install.sh | sh</code></div>
             </div>
           </li>
@@ -322,7 +333,7 @@ current_profile  staging</pre>
           <li>
             <div>
               <h3>Sign in</h3>
-              <p>In Clarity, a project admin opens Settings, then Data Export, and generates an API token. Paste it when this command asks.</p>
+              <p>A project admin makes the token in Clarity, under Settings, Data Export. Paste it when asked.</p>
               <div class="line"><code>clarity auth login --profile my-website</code></div>
             </div>
           </li>
@@ -331,32 +342,29 @@ current_profile  staging</pre>
               <h3>Try it</h3>
               <p>You get a table. Add -o json when something else will read it.</p>
               <div class="line"><code>clarity export --days 3 --dimension Device</code></div>
-              <pre class="terminal" tabindex="0" aria-label="Output">Traffic
-<span class="dim">Device  distinctUserCount  pagesPerSessionPercentage  totalBotSessionCount  totalSessionCount</span>
-PC      1012               2.4                        61                    1284
-Mobile  810                1.7                        38                    942
-Tablet  97                 1.9                        2                     118</pre>
             </div>
           </li>
           <li>
             <div>
               <h3>Add your other sites</h3>
-              <p>Each project has its own token. Save each one under a name, then switch between them.</p>
+              <p>Each project has its own token. Save it under its own name, then switch with clarity auth use.</p>
               <div class="line"><code>clarity auth login --profile staging</code></div>
-              <div class="line"><code>clarity auth use my-website</code></div>
             </div>
           </li>
         </ol>
       </section>
 
-      <section id="commands" class="wrap split">
+      <section id="commands" class="wrap split folded">
         <div>
           <h2>Every command</h2>
           <p>All of them, from the program’s own help.</p>
           <label class="search"><span class="sr-only">Find a command</span><svg class="icon" aria-hidden="true"><use href="#search" /></svg><input type="search" placeholder="Search commands or flags" autocomplete="off" spellcheck="false" /></label>
           <p role="status"></p>
         </div>
-        <div class="reference"><!-- reference --></div>
+        <div>
+          <div class="reference"><!-- reference --></div>
+          <button type="button" class="show-all">Show all the commands</button>
+        </div>
       </section>
 
       <section id="questions" class="wrap split">
@@ -367,7 +375,7 @@ Tablet  97                 1.9                        2                     118<
         <div class="questions">
           <details>
             <summary>Can I check access without using an export?<svg class="icon" aria-hidden="true"><use href="#down" /></svg></summary>
-            <p>Yes. <code>clarity auth status</code> reads your local settings and sends nothing. Adding <code>--verify</code> asks Microsoft, which uses one of the 10 daily requests.</p>
+            <p>Yes. <code>clarity auth status</code> reads your local settings and sends nothing to Microsoft. Adding <code>--verify</code> asks Microsoft, which uses one of the 10 daily requests.</p>
           </details>
           <details>
             <summary>How do I switch projects?<svg class="icon" aria-hidden="true"><use href="#down" /></svg></summary>
