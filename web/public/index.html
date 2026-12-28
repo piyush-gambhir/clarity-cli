@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html
+  lang="en"
+  style="--accent: oklch(0.72 0.14 252); --highlight: oklch(0.85 0.16 76)"
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,460 +11,406 @@
       name="description"
       content="Explore Microsoft Clarity metrics and session samples with named project profiles and scriptable JSON output."
     />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0d10" />
+    <link rel="canonical" href="https://projects.piyushgambhir.com/clarity-cli/" />
+    <link rel="icon" href="brands/clarity.png" />
+    <link rel="preload" href="sans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="site.css" />
-    <script defer src="site.js"></script>
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <script type="module" src="site.js"></script>
   </head>
-  <body id="top" style="--tone: #a8d8ff">
-    <header>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+      <symbol id="shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4" /><path d="m18 2 4 4-4 4" /><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" /><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" /><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" /></symbol>
+      <symbol id="github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></symbol>
+      <symbol id="key" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" /><path d="m21 2-9.6 9.6" /><circle cx="7.5" cy="15.5" r="5.5" /></symbol>
+    </svg>
+
+    <header class="site-header on-field">
       <div class="wrap">
+        <a href="#top" class="brand"><img class="logo" src="brands/clarity.png" alt="" width="24" height="24" />Clarity CLI</a>
         <nav aria-label="Main">
-          <a href="#top" class="brand"
-            ><img
-              class="mark"
-              src="brands/clarity.png"
-              alt=""
-              width="24"
-              height="24"
-            />Clarity CLI</a
-          >
-          <a href="#examples">Examples</a><a href="#setup">Setup</a>
-          <a href="#commands">Docs</a
-          ><a href="https://github.com/piyush-gambhir/clarity-cli"
-            ><img
-              class="mark"
-              src="brands/github.png"
-              alt=""
-              width="24"
-              height="24"
-            />GitHub</a
-          >
+          <a href="#commands">Commands</a>
+          <a href="#questions" class="wide">Questions</a>
+          <a href="https://github.com/piyush-gambhir/clarity-cli" class="wide"><svg class="icon icon-fill" aria-hidden="true"><use href="#github" /></svg>GitHub</a>
+          <a href="#commands" class="find" aria-label="Search the commands"><svg class="icon" aria-hidden="true"><use href="#search" /></svg></a>
         </nav>
-        <div class="pitch">
-          <div>
-            <h1>Understand clicks from your terminal</h1>
-            <p>
-              Explore Microsoft Clarity metrics and session samples with named
-              project profiles and scriptable JSON output.
-            </p>
-            <div class="actions">
-              <a class="action" href="#setup"
-                >Get started
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M5 12h14" />
-                  <path d="m12 5 7 7-7 7" /></svg
-              ></a>
-              <a href="#commands"
-                >Read docs
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M7 7h10v10" />
-                  <path d="M7 17 17 7" /></svg
-              ></a>
-            </div>
-          </div>
-        </div>
-      </div>
-      <a class="print-scene" href="#preview"
-        ><span><strong>Click data</strong>Try the preview</span></a
-      >
-      <div class="partners">
-        <span
-          ><img
-            class="mark"
-            src="brands/clarity.png"
-            alt=""
-            width="24"
-            height="24"
-          />Microsoft Clarity</span
-        ><span
-          ><svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 19h8" />
-            <path d="m4 17 6-6-6-6" /></svg
-          >Named profiles</span
-        ><span
-          ><svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
-            />
-            <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-            <path d="M10 12.5 8 15l2 2.5" />
-            <path d="m14 12.5 2 2.5-2 2.5" /></svg
-          >JSON export</span
-        >
       </div>
     </header>
-    <main class="wrap">
-      <div id="preview">
-        <div class="story">
-          <small
-            ><svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="m18 16 4-4-4-4" />
-              <path d="m6 8-4 4 4 4" />
-              <path d="m14.5 4-5 16" /></svg
-            >Analytics CLI · Open source</small
-          >
-          <h2>Read a report before you export</h2>
-          <p>
-            Compare sample device traffic, then try the export command below.
-            Each project has its own API quota, so check your profile before
-            requesting new data.
-          </p>
-        </div>
-        <div
-          role="group"
-          class="showcase bars"
-          aria-label="Interactive preview"
-        >
-          <div class="surface">
-            <div class="chrome">
-              <img
-                class="mark"
-                src="brands/clarity.png"
-                alt=""
-                width="24"
-                height="24"
-              /><strong>Clarity CLI</strong><small>Sample</small>
+
+    <main>
+      <section class="hero" id="top">
+        <div class="hero-top">
+          <h1>Understand clicks from your terminal</h1>
+          <p>Read Microsoft Clarity yourself, or hand the questions to your coding agent.</p>
+          <div class="setup">
+            <div class="setup-tabs">
+              <div role="tablist" aria-label="Ways to start" style="display: contents">
+                <button type="button" role="tab" id="way-0" aria-controls="way-agent" aria-selected="true">Agent</button>
+                <button type="button" role="tab" id="way-1" aria-controls="way-install">Install</button>
+                <button type="button" role="tab" id="way-2" aria-controls="way-sign-in">Sign in</button>
+              </div>
+              <a href="#setup" class="all-steps">All the steps <svg class="icon" aria-hidden="true"><use href="#down" /></svg></a>
             </div>
-            <div class="stage" aria-live="polite">
-              <div class="scene">
-                <div class="readout">
-                  <div><small>Sessions</small><b>1,284</b></div>
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path
-                      d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
-                    />
-                  </svg>
+            <div class="setup-ways">
+              <div class="way" role="tabpanel" id="way-agent" aria-labelledby="way-0">
+                <div>
+                  <p>Send this message to your coding agent.</p>
+                  <span class="what" id="copy-agent">Set up Clarity CLI for me. Read https://projects.piyushgambhir.com/<wbr />clarity-cli/llms.txt and install it. Let me sign in, and never print my token.</span>
                 </div>
-                <div class="chart">
-                  <i style="--h: 42%; --delay: 0ms"></i
-                  ><i style="--h: 61%; --delay: 23ms"></i
-                  ><i style="--h: 38%; --delay: 46ms"></i
-                  ><i style="--h: 54%; --delay: 69ms"></i
-                  ><i style="--h: 76%; --delay: 92ms"></i
-                  ><i style="--h: 72%; --delay: 115ms"></i
-                  ><i style="--h: 94%; --delay: 138ms"></i
-                  ><i style="--h: 78%; --delay: 161ms"></i
-                  ><i style="--h: 88%; --delay: 184ms"></i
-                  ><i style="--h: 65%; --delay: 207ms"></i
-                  ><i style="--h: 91%; --delay: 230ms"></i
-                  ><i style="--h: 83%; --delay: 253ms"></i>
+                <div class="way-do">
+                  <button type="button" class="main-button" data-copy="copy-agent"><svg class="icon" aria-hidden="true"><use href="#copy" /></svg><span data-label>Copy message</span></button>
+                  <a href="#setup" class="all-steps">All the steps <svg class="icon" aria-hidden="true"><use href="#down" /></svg></a>
                 </div>
               </div>
-              <div class="scene" hidden>
-                <div class="readout">
-                  <div><small>Sessions</small><b>942</b></div>
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path
-                      d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
-                    />
-                  </svg>
+              <div class="way" role="tabpanel" id="way-install" aria-labelledby="way-1">
+                <div>
+                  <p>For macOS and Linux. Read the script first if you like.</p>
+                  <code class="what" id="copy-install">curl -fsSL https://raw.githubusercontent.com/piyush-gambhir/clarity-cli/main/install.sh | sh</code>
                 </div>
-                <div class="chart">
-                  <i style="--h: 28%; --delay: 0ms"></i
-                  ><i style="--h: 46%; --delay: 23ms"></i
-                  ><i style="--h: 58%; --delay: 46ms"></i
-                  ><i style="--h: 32%; --delay: 69ms"></i
-                  ><i style="--h: 66%; --delay: 92ms"></i
-                  ><i style="--h: 35%; --delay: 115ms"></i
-                  ><i style="--h: 62%; --delay: 138ms"></i
-                  ><i style="--h: 86%; --delay: 161ms"></i
-                  ><i style="--h: 70%; --delay: 184ms"></i
-                  ><i style="--h: 90%; --delay: 207ms"></i
-                  ><i style="--h: 72%; --delay: 230ms"></i
-                  ><i style="--h: 98%; --delay: 253ms"></i>
+                <div class="way-do">
+                  <button type="button" class="main-button" data-copy="copy-install"><svg class="icon" aria-hidden="true"><use href="#copy" /></svg><span data-label>Copy command</span></button>
+                  <a href="#setup" class="all-steps">All the steps <svg class="icon" aria-hidden="true"><use href="#down" /></svg></a>
                 </div>
               </div>
-              <div class="scene" hidden>
-                <div class="readout">
-                  <div><small>Sessions</small><b>118</b></div>
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path
-                      d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
-                    />
-                  </svg>
+              <div class="way" role="tabpanel" id="way-sign-in" aria-labelledby="way-2">
+                <div>
+                  <p>Paste your project’s token when it asks. It stays hidden.</p>
+                  <code class="what" id="copy-sign-in">clarity auth login --profile my-website</code>
                 </div>
-                <div class="chart">
-                  <i style="--h: 55%; --delay: 0ms"></i
-                  ><i style="--h: 25%; --delay: 23ms"></i
-                  ><i style="--h: 30%; --delay: 46ms"></i
-                  ><i style="--h: 45%; --delay: 69ms"></i
-                  ><i style="--h: 76%; --delay: 92ms"></i
-                  ><i style="--h: 34%; --delay: 115ms"></i
-                  ><i style="--h: 44%; --delay: 138ms"></i
-                  ><i style="--h: 35%; --delay: 161ms"></i
-                  ><i style="--h: 16%; --delay: 184ms"></i
-                  ><i style="--h: 58%; --delay: 207ms"></i
-                  ><i style="--h: 31%; --delay: 230ms"></i
-                  ><i style="--h: 42%; --delay: 253ms"></i>
+                <div class="way-do">
+                  <button type="button" class="main-button" data-copy="copy-sign-in"><svg class="icon" aria-hidden="true"><use href="#copy" /></svg><span data-label>Copy command</span></button>
+                  <a href="#setup" class="all-steps">All the steps <svg class="icon" aria-hidden="true"><use href="#down" /></svg></a>
                 </div>
               </div>
-            </div>
-            <div class="switch" role="group" aria-label="Preview options">
-              <button aria-pressed="true">Desktop</button
-              ><button aria-pressed="false">Mobile</button
-              ><button aria-pressed="false">Tablet</button>
             </div>
           </div>
         </div>
-      </div>
-      <section id="examples">
-        <div>
-          <h2>Commands</h2>
-          <div class="choices" role="group" aria-label="Examples">
-            <button aria-controls="panel-0" aria-pressed="true">Connect</button
-            ><button aria-controls="panel-1" aria-pressed="false">Check</button
-            ><button aria-controls="panel-2" aria-pressed="false">
-              Export
+        <!-- dots -->
+      </section>
+
+      <section id="examples" class="wrap">
+        <h2>Find out where people get stuck</h2>
+        <p class="lead">Real commands with sample data. Nothing runs on your account.</p>
+        <div class="demo">
+          <div class="demo-tabs" role="tablist" aria-label="Command examples">
+            <button type="button" role="tab" id="ask-0" aria-controls="session-0" aria-selected="true">Devices</button>
+            <button type="button" role="tab" id="ask-1" aria-controls="session-1">Rage clicks</button>
+            <button type="button" role="tab" id="ask-2" aria-controls="session-2">Your sites</button>
+          </div>
+          <div class="demo-body">
+            <div class="session" role="tabpanel" id="session-0" aria-labelledby="ask-0">
+              <div class="asked">
+                <h3>Which devices do people use?</h3>
+                <div>
+                  <div class="line"><code>clarity export --days 3 --dimension Device -o json | jq -c '.[] | select(.metricName == "Traffic") | .information[] | [.Device, .totalSessionCount]'</code></div>
+                </div>
+                <p class="soft">Mostly desktop: 1,284 of the 2,344 sessions in the last three days. Phones have 942 and tablets 118.</p>
+              </div>
+              <div class="result">
+                <div class="result-bar"><h4>Sample result</h4><button type="button" class="raw" aria-pressed="false">Raw output</button></div>
+                <div class="views">
+                  <pre class="terminal" tabindex="0" aria-label="Terminal output">["PC","1284"]
+["Mobile","942"]
+["Tablet","118"]</pre>
+                  <div class="scene">
+                    <p class="scene-top"><span>Sessions, last 3 days</span><span>2,344</span></p>
+                    <div class="row meter" style="--part: 100%"><span class="meter-name"><b>PC</b></span><b>1,284</b></div>
+                    <div class="row meter" style="--part: 73.4%"><span class="meter-name"><b>Mobile</b></span><b>942</b></div>
+                    <div class="row meter" style="--part: 9.2%"><span class="meter-name"><b>Tablet</b></span><b>118</b></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="session" role="tabpanel" id="session-1" aria-labelledby="ask-1">
+              <div class="asked">
+                <h3>Where do people rage click?</h3>
+                <div>
+                  <div class="line"><code>clarity export --days 3 --dimension URL -o json | jq -c '.[] | select(.metricName == "RageClickCount") | .information[] | [.Url, .sessionsWithMetricPercentage]'</code></div>
+                </div>
+                <p class="soft">Start with the checkout page. 9.1% of its sessions had a rage click, against 2.3% on pricing and 0.6% on the home page.</p>
+              </div>
+              <div class="result">
+                <div class="result-bar"><h4>Sample result</h4><button type="button" class="raw" aria-pressed="false">Raw output</button></div>
+                <div class="views">
+                  <pre class="terminal" tabindex="0" aria-label="Terminal output">["https://acme.com/checkout",9.1]
+["https://acme.com/pricing",2.3]
+["https://acme.com/",0.6]</pre>
+                  <div class="scene">
+                    <p class="scene-top"><span>Sessions with a rage click</span><span>acme.com</span></p>
+                    <div class="row meter new" style="--part: 100%"><span class="meter-name"><b>/checkout</b></span><b>9.1%</b></div>
+                    <div class="row meter" style="--part: 25.3%"><span class="meter-name"><b>/pricing</b></span><b>2.3%</b></div>
+                    <div class="row meter" style="--part: 6.6%"><span class="meter-name"><b>/</b></span><b>0.6%</b></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="session" role="tabpanel" id="session-2" aria-labelledby="ask-2">
+              <div class="asked">
+                <h3>Which sites can you read?</h3>
+                <div>
+                  <div class="line"><code>clarity auth list</code></div>
+                  <div class="line"><code>clarity auth use staging</code></div>
+                </div>
+                <p class="soft">Two: my-website and staging. I switched to staging. None of this uses up your exports, because it never leaves your machine.</p>
+              </div>
+              <div class="result">
+                <div class="result-bar"><h4>Sample result</h4><button type="button" class="raw" aria-pressed="false">Raw output</button></div>
+                <div class="views">
+                  <pre class="terminal" tabindex="0" aria-label="Terminal output"><span class="dim">configured  current  profile</span>
+true        true     my-website
+true        false    staging
+
+current_profile  staging</pre>
+                  <div class="scene">
+                    <p class="scene-top"><span>Saved profiles</span><span>2</span></p>
+                    <div class="row"><svg class="icon soft" aria-hidden="true"><use href="#key" /></svg><span><b>my-website</b><small>Token saved</small></span></div>
+                    <div class="row new"><svg class="icon" aria-hidden="true"><use href="#check" /></svg><span><b>staging</b><small>Token saved, in use</small></span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cards">
+        <div class="wrap">
+          <h2>Every card is one command</h2>
+          <p class="lead">Pick one to copy the command behind it. <span class="motion">Or throw it.</span></p>
+        </div>
+        <ul class="fan">
+          <li>
+            <button type="button" aria-label="Copy clarity recordings list --days 7 --device Mobile --rage-clicks" data-command="clarity recordings list --days 7 --device Mobile --rage-clicks" style="--fill: #fff">
+              <svg viewBox="0 0 200 214" aria-hidden="true">
+                <text class="t2" y="38"><tspan x="16">Frustrated,</tspan><tspan x="16" dy="22">on a phone</tspan></text>
+                <text class="faint" x="16" y="82">Last 7 days</text>
+                <path d="M92 214V108a16 16 0 0 1 16-16h64a16 16 0 0 1 16 16v106Z" style="fill: var(--card-ink)" /><path d="M99 214V110a10 10 0 0 1 10-10h62a10 10 0 0 1 10 10v104Z" style="fill: var(--accent)" />
+                <circle class="stroke" cx="132" cy="150" r="26" stroke-width="4" style="stroke: #fff" /><circle class="stroke" cx="132" cy="150" r="14" stroke-width="4" style="stroke: #fff" />
+                <path d="m132 146 34 13-14 5-6 14Z" style="fill: var(--highlight); stroke: var(--card-ink)" stroke-width="4" stroke-linejoin="round" />
+                <text class="strong" x="16" y="186">A sample,</text><text class="faint" x="16" y="202">up to 100</text>
+              </svg>
+              <span class="fan-command"><code data-label><span>clarity</span> <span>recordings</span> <span>list</span> <span>--days</span> <span>7</span> <span>--device</span> <span>Mobile</span> <span>--rage-clicks</span></code><svg class="icon" aria-hidden="true"><use href="#copy" /></svg></span>
             </button>
+          </li>
+          <li>
+            <button type="button" aria-label="Copy clarity analytics query &quot;Top pages by rage clicks in the last 3 days&quot;" data-command='clarity analytics query "Top pages by rage clicks in the last 3 days"' style="--fill: var(--highlight)">
+              <svg viewBox="0 0 200 214" aria-hidden="true">
+                <text class="t3" y="52"><tspan x="15">Just</tspan><tspan x="15" dy="40">ask</tspan></text>
+                <path d="M28 116h144a12 12 0 0 1 12 12v58a12 12 0 0 1-12 12H62l-18 14v-14H28a12 12 0 0 1-12-12v-58a12 12 0 0 1 12-12Z" style="fill: var(--card-ink)" />
+                <text class="t1 on-dark" y="140"><tspan x="30">Top pages by rage</tspan><tspan x="30" dy="19">clicks in the last</tspan><tspan x="30" dy="19">3 days</tspan></text>
+              </svg>
+              <span class="fan-command"><code data-label><span>clarity</span> <span>analytics</span> <span>query</span> <span>"Top</span> <span>pages</span> <span>by</span> <span>rage</span> <span>clicks</span> <span>in</span> <span>the</span> <span>last</span> <span>3</span> <span>days"</span></code><svg class="icon" aria-hidden="true"><use href="#copy" /></svg></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" aria-label="Copy clarity export --days 3 --dimension URL" data-command="clarity export --days 3 --dimension URL" style="--fill: #f5a3cf">
+              <svg viewBox="0 0 200 214" aria-hidden="true">
+                <text class="t2" y="38"><tspan x="16">Rage clicks,</tspan><tspan x="16" dy="22">page by page</tspan></text>
+                <rect x="12" y="78" width="176" height="126" rx="12" fill="#fff" />
+                <text class="strong" x="26" y="102">/checkout</text><text class="t2 end bad" x="174" y="104">9.1%</text><rect x="26" y="111" width="148" height="8" rx="4" style="fill: var(--card-bad)" />
+                <text x="26" y="143">/pricing</text><text class="strong end" x="174" y="143">2.3%</text><rect x="26" y="150" width="37" height="8" rx="4" style="fill: var(--card-ink)" />
+                <text x="26" y="180">/</text><text class="strong end" x="174" y="180">0.6%</text><rect x="26" y="187" width="10" height="8" rx="4" style="fill: var(--card-ink)" />
+              </svg>
+              <span class="fan-command"><code data-label><span>clarity</span> <span>export</span> <span>--days</span> <span>3</span> <span>--dimension</span> <span>URL</span></code><svg class="icon" aria-hidden="true"><use href="#copy" /></svg></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" aria-label="Copy clarity export --days 3 --dimension Device" data-command="clarity export --days 3 --dimension Device" style="--fill: var(--accent)">
+              <svg viewBox="0 0 200 214" aria-hidden="true">
+                <text class="t1" x="16" y="34">Sessions</text><text class="end" x="184" y="34">Last 3 days</text>
+                <rect x="16" y="68" width="50" height="116" rx="10" style="fill: var(--card-ink)" /><rect x="75" y="99" width="50" height="85" rx="10" style="fill: var(--card-ink)" /><rect x="134" y="173" width="50" height="11" rx="5" style="fill: var(--card-ink)" />
+                <text class="strong" x="41" y="60" text-anchor="middle">1,284</text><text class="strong" x="100" y="91" text-anchor="middle">942</text><text class="strong" x="159" y="165" text-anchor="middle">118</text>
+                <text x="41" y="202" text-anchor="middle">PC</text><text x="100" y="202" text-anchor="middle">Mobile</text><text x="159" y="202" text-anchor="middle">Tablet</text>
+              </svg>
+              <span class="fan-command"><code data-label><span>clarity</span> <span>export</span> <span>--days</span> <span>3</span> <span>--dimension</span> <span>Device</span></code><svg class="icon" aria-hidden="true"><use href="#copy" /></svg></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="dark" aria-label="Copy clarity auth use staging" data-command="clarity auth use staging" style="--fill: var(--card-deep)">
+              <svg viewBox="0 0 200 214" aria-hidden="true">
+                <text class="t2" y="38"><tspan x="16">One login for</tspan><tspan x="16" dy="22">each site</tspan></text>
+                <rect x="12" y="84" width="176" height="52" rx="10" style="fill: var(--card-deeper)" /><circle class="stroke" cx="38" cy="110" r="9" stroke-width="2.4" style="stroke: var(--card-fog)" />
+                <text class="t1" x="60" y="107">my-website</text><text class="fog" x="60" y="123">Token saved</text>
+                <rect x="12" y="144" width="176" height="60" rx="10" style="fill: var(--highlight)" /><circle cx="38" cy="174" r="12" style="fill: var(--card-ink)" /><path class="stroke" d="m32.5 174.5 4 4 7.500-8.500" stroke-width="2.6" style="stroke: #fff" />
+                <text class="t1" x="60" y="171" style="fill: var(--card-ink)">staging</text><text x="60" y="187" style="fill: var(--card-ink)">In use now</text>
+              </svg>
+              <span class="fan-command"><code data-label><span>clarity</span> <span>auth</span> <span>use</span> <span>staging</span></code><svg class="icon" aria-hidden="true"><use href="#copy" /></svg></span>
+            </button>
+          </li>
+        </ul>
+        <button type="button" class="next-card"><svg class="icon" aria-hidden="true"><use href="#shuffle" /></svg>Next card</button>
+      </section>
+
+      <section class="wrap">
+        <h2>Ten exports a day. Spend them well.</h2>
+        <p class="lead">Microsoft gives each project 10 export requests a day. Press a command to see what it costs.</p>
+        <div class="panel quota">
+          <div>
+            <p class="quota-count"><span class="quota-left">10</span> left today</p>
+            <div class="quota-day" aria-hidden="true" style="margin-top: 1rem"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <p class="quota-note" aria-live="polite">Checking your setup is free. Only a request to the export service counts.</p>
+            <button type="button" class="quota-reset">Start the day again</button>
+          </div>
+          <div class="quota-costs">
+            <button type="button" data-cost="1"><code>clarity export --dimension URL</code><span>1 request</span></button>
+            <button type="button" data-cost="1"><code>clarity auth status --verify</code><span>1 request</span></button>
+            <button type="button" data-cost="0"><code>clarity auth status</code><span>Free</span></button>
+            <button type="button" data-cost="0"><code>clarity export dimensions</code><span>Free</span></button>
+            <button type="button" data-cost="0"><code>clarity commands resolve -- export</code><span>Free</span></button>
           </div>
         </div>
-        <div aria-live="polite" style="min-width: 0">
-          <div class="example" id="panel-0">
-            <pre><code>clarity auth login --profile my-website</code></pre>
-            <p>Enter the token at the hidden prompt to save a named profile.</p>
+        <div class="proofs">
+          <div>
+            <h3>It checks before it asks</h3>
+            <p>An agent can look up what a command would do. Nothing runs, and nothing is sent.</p>
+            <pre class="terminal">clarity commands resolve -- recordings list --rage-clicks | jq -c '{command, effect}'
+<span class="dim">{"command":"clarity recordings list","effect":"read"}</span></pre>
           </div>
-          <div class="example" id="panel-1" hidden>
-            <pre><code>clarity auth status</code></pre>
-            <p>Inspect local settings without using your export quota.</p>
+          <div>
+            <h3>It only reads Clarity</h3>
+            <p>Nothing here can change your project. Add --read-only and your saved logins are safe too.</p>
+            <pre class="terminal">clarity --read-only auth use staging
+<span class="stop">Error: clarity auth use changes local state and is blocked by --read-only</span></pre>
           </div>
-          <div class="example" id="panel-2" hidden>
-            <pre><code>clarity export --days 3 --dimension Device -o json</code></pre>
-            <p>
-              Compare the last three days by device and pipe the JSON into a
-              report.
-            </p>
+          <div>
+            <h3>It stops at the limit</h3>
+            <p>Out of exports? You get a clear error as data, and it never keeps retrying behind your back.</p>
+            <pre class="terminal">clarity export -o json
+<span class="stop">{
+  "error": "Clarity: rate limit exceeded; no automatic retry was attempted (HTTP 429)",
+  "status": 429
+}</span></pre>
           </div>
         </div>
       </section>
-      <section id="setup">
+
+      <section id="setup" class="wrap split">
         <div>
-          <h2>Get started</h2>
+          <h2>Set it up yourself</h2>
           <p>
-            Run from a local checkout with Go and Make. Create a Data Export
-            token for each project. Microsoft limits exports to 10 requests per
-            project per day.
+            Your agent can do all of this except sign in. On Windows,
+            <a class="link" href="https://github.com/piyush-gambhir/clarity-cli/releases">download a release</a>.
+            To build it from source, follow the
+            <a class="link" href="https://github.com/piyush-gambhir/clarity-cli#install">project guide</a>.
           </p>
         </div>
-        <div class="install">
-          <pre><code>cd cli-go
-make install</code></pre>
-          <button class="copy">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-              <path
-                d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
-              /></svg
-            ><span aria-live="polite">Copy</span>
-          </button>
-        </div>
+        <ol class="steps">
+          <li>
+            <div>
+              <h3>Install it</h3>
+              <p>This puts the latest release in ~/.local/bin, after checking the download. Make sure that folder is on your PATH.</p>
+              <div class="line"><code>curl -fsSL https://raw.githubusercontent.com/piyush-gambhir/clarity-cli/main/install.sh | sh</code></div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Teach your agent</h3>
+              <p>This adds a skill, so the agent knows the commands from the start.</p>
+              <div class="line"><code>npx skills add piyush-gambhir/clarity-cli@clarity</code></div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Sign in</h3>
+              <p>In Clarity, a project admin opens Settings, then Data Export, and generates an API token. Paste it when this command asks.</p>
+              <div class="line"><code>clarity auth login --profile my-website</code></div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Try it</h3>
+              <p>You get a table. Add -o json when something else will read it.</p>
+              <div class="line"><code>clarity export --days 3 --dimension Device</code></div>
+              <pre class="terminal" tabindex="0" aria-label="Output">Traffic
+<span class="dim">Device  distinctUserCount  pagesPerSessionPercentage  totalBotSessionCount  totalSessionCount</span>
+PC      1012               2.4                        61                    1284
+Mobile  810                1.7                        38                    942
+Tablet  97                 1.9                        2                     118</pre>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Add your other sites</h3>
+              <p>Each project has its own token. Save each one under a name, then switch between them.</p>
+              <div class="line"><code>clarity auth login --profile staging</code></div>
+              <div class="line"><code>clarity auth use my-website</code></div>
+            </div>
+          </li>
+        </ol>
       </section>
-      <section id="commands">
+
+      <section id="commands" class="wrap split">
         <div>
-          <h2>Command reference</h2>
-          <label
-            >Find a command<input
-              type="text"
-              placeholder="Search commands or flags"
-              autocomplete="off"
-          /></label>
+          <h2>Every command</h2>
+          <p>All of them, from the program’s own help.</p>
+          <label class="search"><span class="sr-only">Find a command</span><svg class="icon" aria-hidden="true"><use href="#search" /></svg><input type="search" placeholder="Search commands or flags" autocomplete="off" spellcheck="false" /></label>
           <p role="status"></p>
         </div>
-        <div class="entries"><!-- reference --></div>
+        <div class="reference"><!-- reference --></div>
       </section>
-      <section class="notes">
+
+      <section id="questions" class="wrap split">
         <div>
           <h2>Common questions</h2>
-          <a href="https://github.com/piyush-gambhir/clarity-cli#readme"
-            ><svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M12 5v16" />
-              <path
-                d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"
-              />
-            </svg>
-            Project guide
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M7 7h10v10" />
-              <path d="M7 17 17 7" /></svg
-          ></a>
+          <p>More in the <a class="link" href="https://github.com/piyush-gambhir/clarity-cli#readme">project guide</a>.</p>
         </div>
-        <div>
+        <div class="questions">
           <details>
-            <summary>
-              Can I check access without using quota?<svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </summary>
-            <p>
-              Run clarity auth status. It reads local settings. A project allows
-              10 Data Export API requests per day.
-            </p>
+            <summary>Can I check access without using an export?<svg class="icon" aria-hidden="true"><use href="#down" /></svg></summary>
+            <p>Yes. <code>clarity auth status</code> reads your local settings and sends nothing. Adding <code>--verify</code> asks Microsoft, which uses one of the 10 daily requests.</p>
           </details>
           <details>
-            <summary>
-              How do I switch projects?<svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </summary>
-            <p>
-              Save one token per named profile. Select a profile explicitly with
-              --profile staging when exporting data for a different site.
-            </p>
+            <summary>How do I switch projects?<svg class="icon" aria-hidden="true"><use href="#down" /></svg></summary>
+            <p>Save one token under each name, then add <code>--profile staging</code> to any command. <code>clarity auth use staging</code> makes it the default.</p>
           </details>
           <details>
-            <summary>
-              Are recordings a complete archive?<svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </summary>
-            <p>
-              Recording results are samples. Use the aggregate export for
-              reporting and the samples to investigate individual sessions.
-            </p>
+            <summary>Are recordings a complete archive?<svg class="icon" aria-hidden="true"><use href="#down" /></svg></summary>
+            <p>No. Clarity returns a sample of at most 250 sessions. Use exports for reporting, and the samples to look at what went wrong for one person.</p>
+          </details>
+          <details>
+            <summary>Do I need an MCP server or an AI key?<svg class="icon" aria-hidden="true"><use href="#down" /></svg></summary>
+            <p>No. The program talks to Microsoft’s own service over HTTPS. Your questions are understood there, so you need nothing but the project token.</p>
           </details>
         </div>
       </section>
+
+      <section class="wrap split">
+        <div>
+          <h2>More like this</h2>
+          <p>Same idea, other tools.</p>
+        </div>
+        <ul class="sisters">
+          <!-- sisters -->
+        </ul>
+      </section>
     </main>
-    <footer>
+
+    <footer class="site-footer">
       <div class="wrap">
-        <a href="#top" class="brand"
-          ><img
-            class="mark"
-            src="brands/clarity.png"
-            alt=""
-            width="24"
-            height="24"
-          />Clarity CLI</a
-        ><a href="#commands">Documentation</a
-        ><a href="https://github.com/piyush-gambhir/clarity-cli/issues"
-          >Issues
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M7 7h10v10" />
-            <path d="M7 17 17 7" /></svg
-        ></a>
-      </div>
-      <div class="credit">
-        Independent project. Product names and logos belong to their respective
-        owners. <a href="brands/sources.md">Logo sources</a>
+        <nav class="links" aria-label="Footer">
+          <a href="#commands">Commands</a>
+          <a href="https://github.com/piyush-gambhir/clarity-cli">GitHub</a>
+          <a href="https://github.com/piyush-gambhir/clarity-cli/releases">Releases</a>
+          <a href="https://github.com/piyush-gambhir/clarity-cli/issues">Issues</a>
+          <a href="https://github.com/piyush-gambhir/clarity-cli/blob/main/LICENSE">License</a>
+          <a href="https://github.com/piyush-gambhir/clarity-cli/blob/main/clarity/SKILL.md">Agent skill</a>
+          <a href="llms.txt">llms.txt</a>
+          <a href="brands/sources.md">Logo sources</a>
+        </nav>
+        <p>Clarity CLI is an independent, open-source project. It is not affiliated with, endorsed by, or sponsored by Microsoft. Product names and logos belong to their respective owners.</p>
+        <p>Built by <a class="link" href="https://www.piyushgambhir.com">Piyush Gambhir</a>.</p>
       </div>
     </footer>
+    <p id="status" class="sr-only" role="status"></p>
   </body>
 </html>

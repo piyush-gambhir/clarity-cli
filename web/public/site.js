@@ -1,116 +1,196 @@
-/* global document, window, navigator, clearTimeout, setTimeout */
-const choices = document.querySelectorAll(".choices button");
-for (const button of choices) {
+/* global document, window, navigator, setTimeout, clearTimeout, IntersectionObserver */
+import { throwCards } from "./cards.js";
+import { animateDots } from "./dots.js";
+
+const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+const icon = (name) =>
+  `<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
+const status = document.querySelector("#status");
+
+async function copy(text) {
+  if (navigator.clipboard) return navigator.clipboard.writeText(text);
+  // Pages served over plain http have no clipboard API.
+  const field = document.createElement("textarea");
+  field.value = text;
+  document.body.append(field);
+  field.select();
+  const ok = document.execCommand("copy");
+  field.remove();
+  if (!ok) throw new Error("Copy failed");
+}
+
+/** Copies, says so on the button for a moment, then puts the button back. */
+const timers = new Map();
+async function copyFrom(button, text) {
+  const label = button.querySelector("[data-label]");
+  const mark = button.querySelector("use");
+  label.dataset.label ||= label.innerHTML;
+  let ok = true;
+  try {
+    await copy(text);
+  } catch {
+    ok = false;
+  }
+  label.textContent = ok ? "Copied" : "Copy failed";
+  mark.setAttribute("href", ok ? "#check" : "#copy");
+  status.textContent = label.textContent;
+  clearTimeout(timers.get(button));
+  timers.set(
+    button,
+    setTimeout(() => {
+      label.innerHTML = label.dataset.label;
+      mark.setAttribute("href", "#copy");
+      status.textContent = "";
+    }, 1500),
+  );
+}
+
+// Every command shown on the page gets a copy button.
+for (const line of all(".line")) {
+  const code = line.querySelector("code");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "line-copy";
+  button.innerHTML = `${icon("copy")}<span class="sr-only" data-label>Copy ${code.innerHTML}</span>`;
+  button.addEventListener("click", () => copyFrom(button, code.textContent));
+  line.append(button);
+}
+for (const button of all("[data-copy]"))
+  button.addEventListener("click", () =>
+    copyFrom(button, document.getElementById(button.dataset.copy).textContent),
+  );
+
+// Tabs: the setup card and the demo.
+for (const list of all("[role=tablist]")) {
+  const tabs = all("[role=tab]", list);
+  const select = (active, focus) =>
+    tabs.forEach((tab, index) => {
+      const on = index === active;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+      document
+        .getElementById(tab.getAttribute("aria-controls"))
+        .classList.toggle("off", !on);
+      if (on && focus) tab.focus();
+    });
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => select(index));
+    tab.addEventListener("keydown", (event) => {
+      const next = {
+        Home: 0,
+        End: tabs.length - 1,
+        ArrowRight: (index + 1) % tabs.length,
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      select(next, true);
+    });
+  });
+  select(0);
+}
+
+// The demo's result, drawn or as the terminal prints it. One switch for all three.
+const demo = document.querySelector(".demo");
+for (const button of all(".raw", demo))
   button.addEventListener("click", () => {
-    for (const choice of choices) {
-      choice.setAttribute("aria-pressed", String(choice === button));
-      document.getElementById(choice.getAttribute("aria-controls")).hidden =
-        choice !== button;
-    }
+    const raw = demo.classList.toggle("show-raw");
+    for (const other of all(".raw", demo))
+      other.setAttribute("aria-pressed", String(raw));
+  });
+
+// The header wears the hero's colour until the hero has scrolled away.
+const bar = document.querySelector(".site-header");
+const end = document.querySelector(".field-end");
+const tint = () =>
+  bar.classList.toggle(
+    "on-field",
+    end.getBoundingClientRect().top > bar.offsetHeight,
+  );
+tint();
+window.addEventListener("scroll", tint, { passive: true });
+window.addEventListener("resize", tint);
+
+animateDots(document.querySelector(".dots"));
+throwCards(
+  document.querySelector(".fan"),
+  document.querySelector(".next-card"),
+  (button) => copyFrom(button, button.dataset.command),
+);
+
+// Commands on their way to the service. They only move while you can see them.
+const gate = document.querySelector(".gate");
+if (gate) {
+  new IntersectionObserver(([entry]) =>
+    gate.classList.toggle("gate-still", !entry.isIntersecting),
+  ).observe(gate);
+  const button = gate.querySelector("[role=switch]");
+  button?.addEventListener("click", () => {
+    const locked = gate.classList.toggle("gate-locked");
+    button.setAttribute("aria-checked", String(locked));
+    gate.querySelector(".gate-note").textContent = locked
+      ? gate.dataset.on
+      : gate.dataset.off;
   });
 }
-const copy = document.querySelector(".copy");
-let timer;
-copy.addEventListener("click", async () => {
-  const code = document.querySelector(".install code");
-  let success = false;
-  try {
-    if (navigator.clipboard) {
-      await navigator.clipboard.writeText(code.textContent);
-      success = true;
-    } else {
-      window.getSelection().selectAllChildren(code);
-      success = document.execCommand("copy");
-      if (success) window.getSelection().removeAllRanges();
-    }
-  } catch {
-    window.getSelection().selectAllChildren(code);
-  }
-  const status = copy.querySelector("span");
-  status.textContent = success ? "Copied" : "Selected. Use Copy.";
-  clearTimeout(timer);
-  timer = setTimeout(() => {
-    status.textContent = "Copy";
-  }, 2100);
-});
 
+// A day's requests, spent one command at a time.
+const quota = document.querySelector(".quota");
+if (quota) {
+  const cells = all(".quota-day i", quota);
+  const left = quota.querySelector(".quota-left");
+  const note = quota.querySelector(".quota-note");
+  const start = note.textContent;
+  let spent = 0;
+  const show = (text) => {
+    cells.forEach((cell, index) =>
+      cell.classList.toggle("spent", index >= cells.length - spent),
+    );
+    left.textContent = cells.length - spent;
+    note.textContent = text;
+  };
+  for (const button of all("[data-cost]", quota))
+    button.addEventListener("click", () => {
+      const cost = Number(button.dataset.cost);
+      const command = button.querySelector("code").textContent;
+      if (!cost) return show(`${command} never leaves your machine. Free.`);
+      if (spent === cells.length)
+        return show("That was the last one. Clarity now answers 429 for the day.");
+      spent += cost;
+      show(`${command} used one request.`);
+    });
+  quota.querySelector(".quota-reset").addEventListener("click", () => {
+    spent = 0;
+    show(start);
+  });
+}
+
+// Search through the command reference. Clearing it folds everything back up.
 const search = document.querySelector("#commands input");
-const entries = [...document.querySelectorAll("#commands details")];
+const count = document.querySelector("#commands [role=status]");
+const entries = all("#commands .entry");
+const groups = all("#commands .group");
 const corpus = entries.map((entry) => entry.textContent.toLowerCase());
 search.addEventListener("input", () => {
-  const term = search.value.trim().toLowerCase();
-  let count = 0;
-  entries.forEach((entry, i) => {
-    entry.hidden = !corpus[i].includes(term);
-    if (!entry.hidden) count++;
+  const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let found = 0;
+  entries.forEach((entry, index) => {
+    entry.hidden = !words.every((word) => corpus[index].includes(word));
+    if (!entry.hidden) found++;
+    if (!words.length) entry.open = false;
   });
-  document.querySelector(".entries").scrollTop = 0;
-  document.querySelector("#commands p").textContent =
-    count === 0
-      ? "No matches. Try a shorter query."
-      : count === 1
-        ? "1 match"
-        : count + " matches";
-});
-
-const options = document.querySelectorAll(".switch button");
-const scenes = document.querySelectorAll(".scene");
-options.forEach((option, index) =>
-  option.addEventListener("click", () => {
-    options.forEach((item, i) => {
-      item.setAttribute("aria-pressed", String(i === index));
-      scenes[i].hidden = i !== index;
-    });
-  }),
-);
-
-// Keep the same links and focus order at every breakpoint.
-const navigation = document.querySelector("header nav");
-const menu = document.createElement("button");
-menu.className = "menu-toggle";
-menu.type = "button";
-menu.setAttribute("aria-label", "Navigation menu");
-menu.setAttribute("aria-expanded", "false");
-menu.innerHTML =
-  '<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16"/><path d="M4 16h16"/></svg>';
-navigation.querySelector(".brand").after(menu);
-function expandMenu(open) {
-  navigation.classList.toggle("expanded", open);
-  menu.setAttribute("aria-expanded", String(open));
-}
-menu.addEventListener("click", () =>
-  expandMenu(!navigation.classList.contains("expanded")),
-);
-document.addEventListener("click", (event) => {
-  if (!menu.contains(event.target)) expandMenu(false);
-});
-navigation.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && navigation.classList.contains("expanded")) {
-    expandMenu(false);
-    menu.focus();
+  for (const group of groups) {
+    group.hidden = !group.querySelector(".entry:not([hidden])");
+    group.open = words.length > 0 && !group.hidden;
   }
+  count.textContent = !words.length
+    ? ""
+    : found === 0
+      ? "Nothing matches. Try a shorter word."
+      : `${found} ${found === 1 ? "command" : "commands"}`;
 });
-navigation.addEventListener("focusout", (event) => {
-  if (event.relatedTarget && !navigation.contains(event.relatedTarget))
-    expandMenu(false);
+document.querySelector(".find").addEventListener("click", (event) => {
+  event.preventDefault();
+  document.querySelector("#commands").scrollIntoView();
+  search.focus({ preventScroll: true });
 });
-window
-  .matchMedia("(max-width: 720px)")
-  .addEventListener("change", () => expandMenu(false));
-for (const group of document.querySelectorAll(".choices, .switch")) {
-  const buttons = [...group.querySelectorAll("button")];
-  group.addEventListener("keydown", (event) => {
-    const i = buttons.indexOf(event.target);
-    if (i < 0) return;
-    const next = {
-      Home: 0,
-      End: buttons.length - 1,
-      ArrowRight: (i + 1) % buttons.length,
-      ArrowLeft: (i + buttons.length - 1) % buttons.length,
-    }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    buttons[next].focus();
-    buttons[next].click();
-  });
-}
